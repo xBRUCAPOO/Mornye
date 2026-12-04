@@ -14,6 +14,8 @@ import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/providers/listening_rewind_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/services/listening_rewind.dart';
+// [Mornye Absolute Red] Este import da el logo y el nombre nuevos a la imagen para compartir.
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/cover_palette.dart';

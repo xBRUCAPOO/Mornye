@@ -32,7 +32,8 @@ class _FolderOption extends StatelessWidget {
           Text(
             example,
             style: TextStyle(
-              fontFamily: 'monospace',
+              // [Mornye Absolute Red] Cutive Mono en datos técnicos.
+              fontFamily: context.monoFontFamily,
               fontSize: 11,
               color: colorScheme.primary,
             ),

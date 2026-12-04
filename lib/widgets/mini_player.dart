@@ -23,6 +23,7 @@ import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/cover_palette.dart';
 import 'package:mornye/theme/material_expressive.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/theme/player_artwork_theme.dart';
 import 'package:mornye/screens/now_playing_screen.dart';
@@ -106,7 +107,11 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
     if (isDesktopPlatform ||
         artUri == null ||
         (!context.isMornye &&
-            ref.read(settingsProvider).playerCoverStyleFor(mornye: false) !=
+            ref
+                    .read(settingsProvider)
+                    // [Mornye Absolute Red] Mismo valor por defecto que el
+                    // reproductor.
+                    .playerCoverStyleFor(mornye: context.isAbsoluteRed) !=
                 'fullscreen') ||
         MediaQuery.orientationOf(context) != Orientation.portrait) {
       _warmedTransition = null;
@@ -304,7 +309,10 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
           children: [
             if (includeArtwork)
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                // [Mornye Absolute Red] Esquinas rectas.
+                borderRadius: BorderRadius.circular(
+                  context.isAbsoluteRed ? AbsoluteRedThemes.radiusSmall : 12,
+                ),
                 child: SizedBox.square(
                   dimension: coverSize,
                   child: PlayerArtwork(
@@ -860,7 +868,14 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
                       transitionOnUserGestures: !mornye && !isDesktopPlatform,
                       child: ClipRRect(
                         key: _artworkKey,
-                        borderRadius: BorderRadius.circular(mornye ? 6 : 12),
+                        // [Mornye Absolute Red] Carátula con esquinas rectas.
+                        borderRadius: BorderRadius.circular(
+                          mornye
+                              ? 6
+                              : context.isAbsoluteRed
+                              ? AbsoluteRedThemes.radiusSmall
+                              : 12,
+                        ),
                         child: SizedBox(
                           width: context.tokens.coverMini,
                           height: context.tokens.coverMini,
@@ -933,7 +948,12 @@ class _MiniPlayerBodyState extends ConsumerState<_MiniPlayerBody>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           AppIconButton(
-                            color: mornye ? colorScheme.onSurface : null,
+                            // [Mornye Absolute Red] Reproducir/pausar en rojo.
+                            color: mornye
+                                ? colorScheme.onSurface
+                                : context.isAbsoluteRed
+                                ? colorScheme.primary
+                                : null,
                             tooltip: isPlaying
                                 ? context.l10n.actionPause
                                 : context.l10n.tooltipPlay,
@@ -1140,10 +1160,14 @@ class _MiniPlayerProgress extends StatelessWidget {
           final position = visible
               ? ref.watch(playbackPositionProvider)
               : ref.read(playbackPositionProvider);
+          // [Mornye Absolute Red] Línea roja algo más gruesa sobre carril
+          // rojo tenue; también separa la barra del contenido.
           return LinearProgressIndicator(
             value: _progressFor(position, duration),
-            minHeight: 2,
-            backgroundColor: backgroundColor,
+            minHeight: context.isAbsoluteRed ? 3 : 2,
+            backgroundColor: context.isAbsoluteRed
+                ? AbsoluteRedPalette.redLineSoft
+                : backgroundColor,
           );
         },
       );

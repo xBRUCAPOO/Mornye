@@ -153,6 +153,14 @@ void main() {
             'assets/fonts/GoogleSansFlex-LICENSE.txt',
           ),
         );
+        // [Mornye Absolute Red] Licencias OFL de las fuentes nuevas, visibles
+        // en "Licencias" junto a las originales.
+        yield LicenseEntryWithLineBreaks(const [
+          'Orbitron',
+        ], await rootBundle.loadString('assets/fonts/Orbitron-LICENSE.txt'));
+        yield LicenseEntryWithLineBreaks(const [
+          'Cutive Mono',
+        ], await rootBundle.loadString('assets/fonts/CutiveMono-LICENSE.txt'));
         yield LicenseEntryWithLineBreaks(const [
           'libsmb2',
         ], await rootBundle.loadString('assets/licenses/libsmb2.txt'));

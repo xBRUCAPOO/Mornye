@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/material_expressive.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/expressive_button_group.dart';
@@ -42,6 +43,16 @@ class ExpressiveIconButton extends StatelessWidget {
       backgroundColor,
     );
     if (!materialExpressiveEnabled(context)) {
+      // [Mornye Absolute Red] El botón principal (reproducir/pausar) no es un
+      // bloque rojo relleno: fondo negro, aro e icono rojos y esquinas rectas.
+      final scheme = Theme.of(context).colorScheme;
+      final terminal =
+          context.isAbsoluteRed && backgroundColor == scheme.primary;
+      final ring = WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? scheme.outlineVariant
+            : scheme.primary,
+      );
       return IconButton(
         icon: icon,
         iconSize: iconSize,
@@ -50,8 +61,29 @@ class ExpressiveIconButton extends StatelessWidget {
         isSelected: selected,
         style: ButtonStyle(
           minimumSize: WidgetStatePropertyAll(Size(width ?? size, size)),
-          foregroundColor: fill.foregroundColor,
-          backgroundColor: fill.backgroundColor,
+          foregroundColor: terminal ? ring : fill.foregroundColor,
+          backgroundColor: terminal
+              ? WidgetStatePropertyAll(scheme.surface)
+              : fill.backgroundColor,
+          side: terminal
+              ? WidgetStateProperty.resolveWith(
+                  (states) => BorderSide(
+                    color: states.contains(WidgetState.disabled)
+                        ? scheme.outlineVariant
+                        : scheme.primary,
+                    width: 1.5,
+                  ),
+                )
+              : null,
+          shape: terminal
+              ? const WidgetStatePropertyAll(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(AbsoluteRedThemes.radius),
+                    ),
+                  ),
+                )
+              : null,
         ),
       );
     }

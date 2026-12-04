@@ -35,8 +35,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
+    <!-- [Mornye Absolute Red] Nombre visible de la app. El applicationId no cambia (com.zarz.mornye). -->
     <application
-        android:label="Mornye"
+        android:label="Mornye Absolute Red"
         android:name=".MornyeApplication"
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/tv_banner"

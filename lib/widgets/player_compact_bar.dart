@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/providers/music_player_provider.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/material_expressive.dart';
 import 'package:mornye/utils/playback_seek_preview.dart';
 import 'package:mornye/utils/string_utils.dart';
@@ -85,8 +86,14 @@ class PlayerCompactBar extends ConsumerWidget {
                 backgroundColor: colorScheme.primary,
                 foregroundColor: colorScheme.onPrimary,
                 tooltip: playTooltip,
+                // [Mornye Absolute Red] El botón tiene fondo negro: el
+                // indicador de carga va en rojo para que se vea.
                 icon: loading
-                    ? AppLoadingIndicator(color: colorScheme.onPrimary)
+                    ? AppLoadingIndicator(
+                        color: context.isAbsoluteRed
+                            ? colorScheme.primary
+                            : colorScheme.onPrimary,
+                      )
                     : Icon(playing ? Icons.pause : Icons.play_arrow),
                 onPressed: loading
                     ? null

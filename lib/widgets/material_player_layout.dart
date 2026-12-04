@@ -8,9 +8,11 @@ import 'package:mornye/controllers/player_metadata_controller.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/routes/now_playing_route.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
 import 'package:mornye/utils/playback_seek_preview.dart';
+import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 import 'package:mornye/widgets/player_artwork.dart';
 import 'package:mornye/widgets/player_compact_bar.dart';
 import 'package:mornye/widgets/player_fitted_pane.dart';
@@ -77,6 +79,19 @@ class MaterialPlayerLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        // [Mornye Absolute Red] Marco de esquinas rojas para la carátula
+        // grande; la miniatura del reproductor compacto va sin marco.
+        final absoluteRed = context.isAbsoluteRed;
+        Widget framed(double artSize, Widget child) =>
+            absoluteRed && artSize >= 96
+            ? TerminalCornerFrame(child: child)
+            : child;
+        // [Mornye Absolute Red] Glitch breve sobre la carátula al cambiar de
+        // canción.
+        Widget glitched(Widget child) => absoluteRed
+            ? TerminalGlitch(trigger: mediaItem.id, child: child)
+            : child;
+
         Widget artworkAt(double artSize) => fullScreenArtwork
             ? const PlayerArtworkDragRegion(
                 child: ColoredBox(
@@ -86,64 +101,73 @@ class MaterialPlayerLayout extends StatelessWidget {
               )
             : Center(
                 child: PlayerArtworkDragRegion(
-                  child: Hero(
-                    tag: kNowPlayingArtworkHeroTag,
-                    createRectTween: NowPlayingRoute.coverFlightOf(context),
-                    // On the route's own time, as the surface moves.
-                    curve: Curves.linear,
-                    transitionOnUserGestures: true,
-                    child: Consumer(
-                      builder: (context, ref, artwork) {
-                        final resting =
-                            !ref.watch(playbackPlayingProvider) &&
-                            !ref.watch(playbackLoadingProvider);
-                        // The cover is as large as a panel, so it settles
-                        // on the slow spatial spring, which stops at its
-                        // size; reduced motion changes it at once.
-                        final motion = AppMotion.spatialSlow(
-                          context,
-                          const AppMotionSpec(Duration.zero, Curves.linear),
-                        );
-                        return AnimatedScale(
-                          scale: resting ? 0.9 : 1,
-                          duration: motion.duration,
-                          curve: motion.curve,
-                          child: TweenAnimationBuilder<double>(
-                            // The small cover of a short window keeps a
-                            // corner in proportion.
-                            tween: Tween(
-                              end: artSize < 96
-                                  ? (resting ? 16 : 12)
-                                  : (resting ? 40 : 20),
-                            ),
+                  child: framed(
+                    artSize,
+                    Hero(
+                      tag: kNowPlayingArtworkHeroTag,
+                      createRectTween: NowPlayingRoute.coverFlightOf(context),
+                      // On the route's own time, as the surface moves.
+                      curve: Curves.linear,
+                      transitionOnUserGestures: true,
+                      child: Consumer(
+                        builder: (context, ref, artwork) {
+                          final resting =
+                              !ref.watch(playbackPlayingProvider) &&
+                              !ref.watch(playbackLoadingProvider);
+                          // The cover is as large as a panel, so it settles
+                          // on the slow spatial spring, which stops at its
+                          // size; reduced motion changes it at once.
+                          final motion = AppMotion.spatialSlow(
+                            context,
+                            const AppMotionSpec(Duration.zero, Curves.linear),
+                          );
+                          return AnimatedScale(
+                            scale: resting ? 0.9 : 1,
                             duration: motion.duration,
                             curve: motion.curve,
-                            builder: (context, radius, artwork) => ClipRRect(
-                              borderRadius: BorderRadius.circular(radius),
+                            child: TweenAnimationBuilder<double>(
+                              // The small cover of a short window keeps a
+                              // corner in proportion.
+                              tween: Tween(
+                                // [Mornye Absolute Red] Esquinas rectas.
+                                end: absoluteRed
+                                    ? AbsoluteRedThemes.radiusSmall
+                                    : artSize < 96
+                                    ? (resting ? 16 : 12)
+                                    : (resting ? 40 : 20),
+                              ),
+                              duration: motion.duration,
+                              curve: motion.curve,
+                              builder: (context, radius, artwork) => ClipRRect(
+                                borderRadius: BorderRadius.circular(radius),
+                                child: artwork,
+                              ),
                               child: artwork,
                             ),
-                            child: artwork,
-                          ),
-                        );
-                      },
-                      child: SizedBox(
-                        width: artSize,
-                        height: artSize,
-                        // A track change keeps the old cover until the new
-                        // one has a frame. It then fades in on the effects
-                        // spring and grows from 0.94 on the slow spatial
-                        // spring, which does not overshoot because the app
-                        // started this motion.
-                        child: PlayerArtwork(
-                          artUri: mediaItem.artUri?.toString(),
-                          colorScheme: colorScheme,
-                          cacheWidth:
-                              (artSize * MediaQuery.devicePixelRatioOf(context))
-                                  .round(),
-                          crossfade: playerTrackChangeMotion(context),
-                          crossfadeScale: AppMotion.spatialSlow(
-                            context,
-                            playerTrackChangeMotion(context),
+                          );
+                        },
+                        child: SizedBox(
+                          width: artSize,
+                          height: artSize,
+                          // A track change keeps the old cover until the new
+                          // one has a frame. It then fades in on the effects
+                          // spring and grows from 0.94 on the slow spatial
+                          // spring, which does not overshoot because the app
+                          // started this motion.
+                          child: glitched(
+                            PlayerArtwork(
+                              artUri: mediaItem.artUri?.toString(),
+                              colorScheme: colorScheme,
+                              cacheWidth:
+                                  (artSize *
+                                          MediaQuery.devicePixelRatioOf(context))
+                                      .round(),
+                              crossfade: playerTrackChangeMotion(context),
+                              crossfadeScale: AppMotion.spatialSlow(
+                                context,
+                                playerTrackChangeMotion(context),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -486,7 +510,7 @@ class MaterialPlayerLayout extends StatelessWidget {
                                   // No extensionId: a downloaded track's
                                   // source is its download service, not a
                                   // metadata catalog.
-                                  return ClickableArtistName(
+                                  final artist = ClickableArtistName(
                                     artistName: mediaItem.artist ?? '',
                                     artistId: track?.artistId,
                                     style: Theme.of(context)
@@ -496,6 +520,40 @@ class MaterialPlayerLayout extends StatelessWidget {
                                           color: colorScheme.onSurfaceVariant,
                                         ),
                                     textAlign: TextAlign.start,
+                                  );
+                                  final album = mediaItem.album ?? '';
+                                  if (!context.isAbsoluteRed || album.isEmpty) {
+                                    return artist;
+                                  }
+                                  // [Mornye Absolute Red] Línea de álbum bajo
+                                  // el artista; al tocarla abre el álbum.
+                                  final albumStyle = Theme.of(context)
+                                      .textTheme
+                                      .labelMedium
+                                      ?.copyWith(color: colorScheme.primary);
+                                  return Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      artist,
+                                      const SizedBox(height: 2),
+                                      Row(
+                                        children: [
+                                          Text('// ', style: albumStyle),
+                                          Expanded(
+                                            child: ClickableAlbumName(
+                                              albumName: album,
+                                              albumId: track?.albumId,
+                                              artistName: mediaItem.artist,
+                                              style: albumStyle,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   );
                                 },
                               ),

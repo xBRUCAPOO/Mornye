@@ -16,6 +16,10 @@ class AppInfo {
       debug ? 'Internal' : version;
 
   static const String appName = 'Mornye';
+
+  // [Mornye Absolute Red] Nombre que ve la persona. `appName` no se cambia
+  // porque identifica copias de seguridad, licencias y peticiones de red.
+  static const String displayName = 'Mornye Absolute Red';
   static const String license = 'LGPL-3.0-only';
   static const String copyright = '© 2026 Zarz Eleutherius';
 

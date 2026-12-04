@@ -370,7 +370,13 @@ class _WordHighlightedLyricLineState
         : Text(
             widget.line.text,
             textAlign: widget.textAlign,
-            style: style.copyWith(color: widget.colorScheme.onSurface),
+            // [Mornye Absolute Red] Sin tiempos por palabra, la línea actual
+            // completa va en rojo.
+            style: style.copyWith(
+              color: context.isAbsoluteRed
+                  ? widget.colorScheme.primary
+                  : widget.colorScheme.onSurface,
+            ),
             maxLines: widget.maxLines,
             overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
           );
@@ -412,10 +418,18 @@ class _WordHighlightedLyricLineState
     TextDirection? textDirection,
     TextAlign? textAlign,
   }) {
-    final highlightedColor = widget.colorScheme.onSurface;
     final mornye = context.isMornye;
+    // [Mornye Absolute Red] Karaoke de tres estados: la palabra que se canta
+    // se barre en rojo, las que faltan van en blanco hueso y las ya cantadas
+    // pasan a gris. La sincronización es la original.
+    final absoluteRed = context.isAbsoluteRed;
+    final highlightedColor = absoluteRed
+        ? widget.colorScheme.primary
+        : widget.colorScheme.onSurface;
     final pendingColor = mornye
         ? Colors.white.withValues(alpha: 0.4)
+        : absoluteRed
+        ? widget.colorScheme.onSurface
         : widget.colorScheme.onSurfaceVariant.withValues(alpha: 0.6);
     return _SweepingTimedLyricText(
       segments: [for (final word in words) word.text],
@@ -431,6 +445,7 @@ class _WordHighlightedLyricLineState
       textAlign: textAlign ?? widget.textAlign,
       pendingColor: pendingColor,
       highlightedColor: highlightedColor,
+      pastColor: absoluteRed ? AbsoluteRedPalette.lyricPast : null,
       semanticsLabel: text,
       // Sung words rise in both styles; the glow behind held words belongs
       // to Mornye's look. Each risen word paints the line again on every
@@ -461,6 +476,10 @@ class _SweepingTimedLyricText extends StatefulWidget {
   final TextAlign textAlign;
   final Color pendingColor;
   final Color highlightedColor;
+
+  /// [Mornye Absolute Red] Color de las palabras ya cantadas. Null conserva el
+  /// comportamiento original de dos colores.
+  final Color? pastColor;
   final String semanticsLabel;
   final bool liftEnabled;
 
@@ -479,6 +498,7 @@ class _SweepingTimedLyricText extends StatefulWidget {
     required this.textAlign,
     required this.pendingColor,
     required this.highlightedColor,
+    this.pastColor,
     required this.semanticsLabel,
     required this.liftEnabled,
     required this.glowEnabled,
@@ -493,6 +513,9 @@ class _SweepingTimedLyricText extends StatefulWidget {
 class _SweepingTimedLyricTextState extends State<_SweepingTimedLyricText> {
   TextPainter? _pendingPainter;
   TextPainter? _highlightedPainter;
+  // [Mornye Absolute Red] Mismo texto en gris para las palabras cantadas.
+  TextPainter? _pastPainter;
+  Color? _cachedPastColor;
   String? _cachedText;
   TextStyle? _cachedStyle;
   TextAlign? _cachedAlignment;
@@ -522,12 +545,30 @@ class _SweepingTimedLyricTextState extends State<_SweepingTimedLyricText> {
         _cachedLocale == locale &&
         _cachedMaxLines == widget.maxLines &&
         _cachedPendingColor == widget.pendingColor &&
-        _cachedHighlightedColor == widget.highlightedColor) {
+        _cachedHighlightedColor == widget.highlightedColor &&
+        _cachedPastColor == widget.pastColor) {
       return;
     }
 
     _pendingPainter?.dispose();
     _highlightedPainter?.dispose();
+    _pastPainter?.dispose();
+    final pastColor = widget.pastColor;
+    _pastPainter = pastColor == null
+        ? null
+        : TextPainter(
+            text: TextSpan(
+              text: text,
+              style: widget.style.copyWith(color: pastColor),
+            ),
+            textAlign: widget.textAlign,
+            textDirection: textDirection,
+            textScaler: textScaler,
+            locale: locale,
+            maxLines: widget.maxLines,
+            ellipsis: widget.maxLines == null ? null : '\u2026',
+          );
+    _cachedPastColor = pastColor;
     _cachedSegmentBoxes = null;
     _cachedSegmentDirections = null;
     _pendingPainter = TextPainter(
@@ -625,6 +666,7 @@ class _SweepingTimedLyricTextState extends State<_SweepingTimedLyricText> {
   void dispose() {
     _pendingPainter?.dispose();
     _highlightedPainter?.dispose();
+    _pastPainter?.dispose();
     super.dispose();
   }
 
@@ -646,6 +688,8 @@ class _SweepingTimedLyricTextState extends State<_SweepingTimedLyricText> {
           ..layout(minWidth: minWidth, maxWidth: maxWidth);
         final highlightedPainter = _highlightedPainter!
           ..layout(minWidth: minWidth, maxWidth: maxWidth);
+        final pastPainter = _pastPainter;
+        pastPainter?.layout(minWidth: minWidth, maxWidth: maxWidth);
         final width = constraints.hasBoundedWidth
             ? constraints.maxWidth
             : pendingPainter.width;
@@ -669,6 +713,7 @@ class _SweepingTimedLyricTextState extends State<_SweepingTimedLyricText> {
                 repaint: widget.repaint,
                 pendingPainter: pendingPainter,
                 highlightedPainter: highlightedPainter,
+                pastPainter: pastPainter,
                 highlightLift: widget.liftEnabled
                     ? (textScaler.scale(widget.style.fontSize ?? 24) * 0.05)
                           .clamp(0.0, 2.0)
@@ -693,6 +738,9 @@ class _TimedLyricSweepPainter extends CustomPainter {
   final Duration Function() currentPosition;
   final TextPainter pendingPainter;
   final TextPainter highlightedPainter;
+
+  /// [Mornye Absolute Red] No nulo activa el modo de tres estados.
+  final TextPainter? pastPainter;
   final double highlightLift;
 
   /// Blur radius of the glow behind held words; 0 disables it.
@@ -710,11 +758,15 @@ class _TimedLyricSweepPainter extends CustomPainter {
     required Listenable repaint,
     required this.pendingPainter,
     required this.highlightedPainter,
+    this.pastPainter,
     required this.highlightLift,
     required this.glowSigma,
   }) : super(repaint: repaint);
 
   static final Paint _layerPaint = Paint();
+
+  /// [Mornye Absolute Red] Tiempo del paso suave de rojo a gris.
+  static const _settleMicros = 200000;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -722,6 +774,10 @@ class _TimedLyricSweepPainter extends CustomPainter {
     final completedPaths = <double, Path>{};
     final partialBoxes = <(Rect, double, double, double, bool)>[];
     final glows = <(Path, double, double)>[];
+    // [Mornye Absolute Red] Palabras ya en gris y palabras en transición.
+    final past = pastPainter;
+    final pastPaths = <double, Path>{};
+    final settling = <(Path, double, double)>[];
     final position = currentPosition();
     var hasLift = false;
     for (var index = 0; index < segmentBoxes.length; index++) {
@@ -757,16 +813,31 @@ class _TimedLyricSweepPainter extends CustomPainter {
       // Only the advancing edge and its glow need the widths and reading
       // order of the runs. Most words are fully pending or fully sung.
       if (value == 0 || (value == 1 && glowPath == null)) {
-        if (highlightLift == 0 && value == 0) continue;
+        if (past == null && highlightLift == 0 && value == 0) continue;
+        // 0 = recién cantada (roja), 1 = ya en gris.
+        final settle = past != null && value == 1
+            ? ((position - ends[index]).inMicroseconds / _settleMicros).clamp(
+                0.0,
+                1.0,
+              )
+            : 0.0;
+        final settlingPath = settle > 0 && settle < 1 ? Path() : null;
         for (final box in boxes) {
           if (box.width <= 0) continue;
-          if (highlightLift > 0) {
+          // En tres estados, lo cantado no se pinta debajo en hueso.
+          if (past != null ? value == 0 : highlightLift > 0) {
             pendingPaths.putIfAbsent(lift, Path.new).addRect(box);
           }
           if (value == 1) {
-            completedPaths.putIfAbsent(lift, Path.new).addRect(box);
+            if (settle >= 1) {
+              pastPaths.putIfAbsent(lift, Path.new).addRect(box);
+            } else {
+              completedPaths.putIfAbsent(lift, Path.new).addRect(box);
+              settlingPath?.addRect(box);
+            }
           }
         }
+        if (settlingPath != null) settling.add((settlingPath, lift, settle));
         continue;
       }
       final directions = index < segmentDirections.length
@@ -780,7 +851,7 @@ class _TimedLyricSweepPainter extends CustomPainter {
         final rtl =
             boxIndex < directions.length &&
             directions[boxIndex] == TextDirection.rtl;
-        if (highlightLift > 0) {
+        if (highlightLift > 0 || past != null) {
           pendingPaths.putIfAbsent(lift, Path.new).addRect(box);
         }
         // Keep the color sweep continuous across wrapping and font fallback,
@@ -822,7 +893,10 @@ class _TimedLyricSweepPainter extends CustomPainter {
 
     // Move both colors together, so a raised highlight never leaves a dim
     // duplicate behind. Most words share the resting or completed position.
-    if (highlightLift > 0 && hasLift) {
+    // [Mornye Absolute Red] En tres estados se pinta por zonas, salvo texto
+    // recortado con puntos suspensivos, que se pinta completo.
+    if ((highlightLift > 0 && hasLift) ||
+        (past != null && !pendingPainter.didExceedMaxLines)) {
       for (final entry in pendingPaths.entries) {
         _paintLiftedText(canvas, pendingPainter, entry.value, entry.key);
       }
@@ -902,6 +976,26 @@ class _TimedLyricSweepPainter extends CustomPainter {
       _paintLiftedText(canvas, highlightedPainter, entry.value, entry.key);
     }
 
+    // [Mornye Absolute Red] Fundido de rojo a gris y palabras ya cantadas.
+    if (past != null) {
+      for (final (clip, lift, alpha) in settling) {
+        canvas.save();
+        canvas.translate(0, -lift);
+        canvas.clipPath(clip, doAntiAlias: false);
+        canvas.saveLayer(
+          clip.getBounds(),
+          // Solo se usa la opacidad de la capa; el color sale de la paleta.
+          Paint()..color = AbsoluteRedPalette.shadow.withValues(alpha: alpha),
+        );
+        past.paint(canvas, Offset.zero);
+        canvas.restore();
+        canvas.restore();
+      }
+      for (final entry in pastPaths.entries) {
+        _paintLiftedText(canvas, past, entry.value, entry.key);
+      }
+    }
+
     for (final (featherRect, shaderRect, lift, rtl) in featherStrips) {
       canvas.save();
       canvas.translate(0, -lift);
@@ -944,6 +1038,7 @@ class _TimedLyricSweepPainter extends CustomPainter {
         oldDelegate.highlightLift != highlightLift ||
         oldDelegate.glowSigma != glowSigma ||
         oldDelegate.pendingPainter != pendingPainter ||
-        oldDelegate.highlightedPainter != highlightedPainter;
+        oldDelegate.highlightedPainter != highlightedPainter ||
+        oldDelegate.pastPainter != pastPainter;
   }
 }

@@ -1,0 +1,192 @@
+# [Mornye Absolute Red] Compila y firma el APK ARM64 en GitHub Actions.
+# Sigue los mismos pasos que el job de Android de release.yml (repo oficial),
+# pero sin Discord SDK (variante "lite") y solo para arm64-v8a.
+#
+# Se ejecuta solo al subir cambios a la rama "absolute-red" (así no dispara el CI
+# oficial, que corre sobre "main").
+#
+# Secretos del repositorio:
+#   KEYSTORE_BASE64    (obligatorio) tu archivo .jks codificado en base64
+#   KEY_ALIAS          (obligatorio) alias de la clave
+#   KEYSTORE_PASSWORD  (obligatorio) contraseña del keystore
+#   KEY_PASSWORD       (opcional)    si es distinta a la del keystore
+#   LASTFM_API_KEY / LASTFM_API_SECRET (opcionales) para usar Last.fm
+name: Mornye Absolute Red
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - absolute-red
+
+permissions:
+  contents: read
+
+concurrency:
+  group: absolute-red-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Análisis estático y tests. Va aparte para que un aviso no impida obtener el APK,
+  # pero si este job queda en rojo hay que revisarlo antes de dar la versión por buena.
+  validar:
+    name: Analizar y testear
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Instalar Flutter (versión fijada en .fvmrc)
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: "stable"
+          flutter-version-file: .fvmrc
+          cache: true
+
+      - name: Preparar el parche del framework
+        run: dart scripts/prepare_flutter_sdk.dart
+
+      - name: Dependencias y traducciones
+        run: |
+          flutter pub get
+          dart scripts/gen_l10n.dart
+
+      - name: Análisis estático
+        run: flutter analyze --no-fatal-infos
+
+      - name: Herramientas multimedia para los tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Tests
+        run: flutter test
+
+  apk:
+    name: Compilar APK ARM64
+    runs-on: ubuntu-latest
+    env:
+      MORNYE_DISCORD_SDK: "0"
+      MORNYE_RUST_ANDROID_ABIS: arm64-v8a
+    steps:
+      # Falla enseguida (y no a los 40 minutos) si falta la clave de firma.
+      - name: Comprobar los secretos de firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          missing=0
+          for name in KEYSTORE_BASE64 KEY_ALIAS KEYSTORE_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Falta el secreto $name (ver ABSOLUTE_RED.md)"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Liberar espacio en disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost /usr/share/swift /usr/local/.ghcup
+          df -h
+
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Instalar Java
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: "temurin"
+          java-version: "25"
+
+      - name: Activar Rust (versión fijada en el repo)
+        working-directory: rust_backend
+        run: rustup show
+
+      - name: Dependencias del generador de bindings de Rust
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libclang-dev
+
+      - name: Instalar Android SDK y NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "ndk;30.0.16248370" \
+            "platforms;android-37.0" \
+            "build-tools;37.0.0" \
+            "cmake;4.1.2"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
+
+      - name: Instalar Flutter (versión fijada en .fvmrc)
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: "stable"
+          flutter-version-file: .fvmrc
+          cache: true
+
+      - name: Dependencias y traducciones
+        run: |
+          flutter pub get
+          dart scripts/gen_l10n.dart
+
+      - name: Preparar el parche del framework
+        run: dart scripts/prepare_flutter_sdk.dart
+
+      # Usa el script oficial del repo; también audita que el backend Rust esté dentro.
+      - name: Compilar con el script oficial
+        env:
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
+        run: |
+          bash scripts/build_android.sh --lite --target lib/main.dart \
+            --dart-define="LASTFM_API_KEY=$LASTFM_API_KEY" \
+            --dart-define="LASTFM_API_SECRET=$LASTFM_API_SECRET"
+
+      - name: Firmar y verificar
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          umask 077
+          signing_dir="$(mktemp -d "$RUNNER_TEMP/signing.XXXXXX")"
+          trap 'rm -rf "$signing_dir"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$signing_dir/release.jks"
+
+          build_tools="$ANDROID_HOME/build-tools/37.0.0"
+          mkdir -p dist
+          apk=dist/Mornye-Absolute-Red-arm64.apk
+          "$build_tools/apksigner" sign \
+            --ks "$signing_dir/release.jks" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --v4-signing-enabled false \
+            --out "$apk" build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+
+          # El APK solo se da por bueno si existe, la firma verifica y no es de depuración.
+          test -s "$apk"
+          report="$("$build_tools/apksigner" verify --verbose --print-certs "$apk")"
+          printf '%s\n' "$report"
+          if grep -qi "Android Debug" <<< "$report"; then
+            echo "::error::El APK quedó firmado con la clave de depuración"
+            exit 1
+          fi
+          "$build_tools/zipalign" -c -P 16 4 "$apk"
+          python3 scripts/check_backend_apk.py "$apk" --backend rust --abis arm64-v8a
+          "$build_tools/aapt2" dump badging "$apk" | grep -E "^package:|application-label:|native-code:"
+          (cd dist && sha256sum Mornye-Absolute-Red-arm64.apk | tee SHA256SUMS.txt)
+
+      - name: Publicar el APK como artefacto
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Mornye-Absolute-Red-arm64
+          if-no-files-found: error
+          path: |
+            dist/Mornye-Absolute-Red-arm64.apk
+            dist/SHA256SUMS.txt

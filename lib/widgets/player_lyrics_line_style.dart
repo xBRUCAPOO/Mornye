@@ -4,7 +4,12 @@ Iterable<(String, TextStyle, List<LyricWord>, bool)> _lyricSupplements(
   BuildContext context,
   LyricLine line,
 ) sync* {
-  final base = Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
+  // [Mornye Absolute Red] Traducción y romanización en la fuente de lectura
+  // (Inter), no en la monoespaciada.
+  final textTheme = Theme.of(context).textTheme;
+  final base =
+      (context.isAbsoluteRed ? textTheme.titleSmall : textTheme.bodyMedium) ??
+      const TextStyle();
   for (final (text, translation) in [
     (line.romanization, false),
     (line.translation, true),
@@ -31,17 +36,23 @@ Iterable<(String, TextStyle, List<LyricWord>, bool)> _lyricSupplements(
   }
 }
 
+// [Mornye Absolute Red] La letra usa Inter (legibilidad); Orbitron queda para
+// títulos.
 TextStyle _primaryLyricStyle(BuildContext context, {bool background = false}) =>
     DefaultTextStyle.of(context).style.merge(
-      (Theme.of(context).textTheme.headlineSmall ?? const TextStyle()).copyWith(
-        fontSize: context.isMornye
-            ? _mornyeLyricFontSize * (background ? 0.68 : 1)
-            : background
-            ? _materialBackgroundLyricFontSize
-            : _materialLyricFontSize,
-        height: context.tokens.lyricsLineHeight,
-        fontWeight: FontWeight.bold,
-      ),
+      ((context.isAbsoluteRed
+                  ? Theme.of(context).textTheme.titleMedium
+                  : Theme.of(context).textTheme.headlineSmall) ??
+              const TextStyle())
+          .copyWith(
+            fontSize: context.isMornye
+                ? _mornyeLyricFontSize * (background ? 0.68 : 1)
+                : background
+                ? _materialBackgroundLyricFontSize
+                : _materialLyricFontSize,
+            height: context.tokens.lyricsLineHeight,
+            fontWeight: FontWeight.bold,
+          ),
     );
 
 TextAlign _lyricTextAlign(BuildContext context, LyricLine line) {

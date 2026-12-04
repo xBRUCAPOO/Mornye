@@ -52,8 +52,10 @@ extension _SetupScreenSteps on _SetupScreenState {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  // [Mornye Absolute Red] Logo xB y nombre nuevo en la
+                  // bienvenida.
                   Image.asset(
-                    'assets/images/logo-transparent.png',
+                    context.brandMarkAsset,
                     width: logoSize,
                     height: logoSize,
                     cacheWidth:
@@ -65,7 +67,7 @@ extension _SetupScreenSteps on _SetupScreenState {
                   ),
                   SizedBox(height: titleGap),
                   Text(
-                    context.l10n.appName,
+                    context.brandName(context.l10n.appName),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.displaySmall?.copyWith(
                       fontWeight: FontWeight.bold,

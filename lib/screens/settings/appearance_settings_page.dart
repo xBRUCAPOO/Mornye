@@ -10,6 +10,7 @@ import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/theme_provider.dart';
 import 'package:mornye/screens/settings/home_layout_page.dart';
 import 'package:mornye/models/theme_settings.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/app_slider.dart';
@@ -50,125 +51,130 @@ class AppearanceSettingsPage extends ConsumerWidget {
                 child: SettingsGroup(children: [DesktopWindowModeSetting()]),
               ),
 
-            ...settingsSectionSlivers(
-              title: context.l10n.appearanceStyle,
-              children: [
-                for (final style in AppThemeStyle.values)
-                  // The standard row, so the pair lines up with every other
-                  // Settings row.
-                  SettingsItem(
-                    title: style == AppThemeStyle.mornye
-                        ? 'Mornye'
-                        : 'Material',
-                    titleTrailing: style == AppThemeStyle.mornye
-                        ? const BetaBadge()
-                        : null,
-                    icon: style == AppThemeStyle.mornye
-                        ? Icons.music_note_outlined
-                        : Icons.palette_outlined,
-                    trailing: SettingsChoiceMark(
+            // [Mornye Absolute Red] El estilo, el color y el modo claro no
+            // aplican (hay una sola identidad), así que se ocultan. Los
+            // valores guardados no se borran.
+            if (!context.isAbsoluteRed) ...[
+              ...settingsSectionSlivers(
+                title: context.l10n.appearanceStyle,
+                children: [
+                  for (final style in AppThemeStyle.values)
+                    // The standard row, so the pair lines up with every other
+                    // Settings row.
+                    SettingsItem(
+                      title: style == AppThemeStyle.mornye
+                          ? 'Mornye'
+                          : 'Material',
+                      titleTrailing: style == AppThemeStyle.mornye
+                          ? const BetaBadge()
+                          : null,
+                      icon: style == AppThemeStyle.mornye
+                          ? Icons.music_note_outlined
+                          : Icons.palette_outlined,
+                      trailing: SettingsChoiceMark(
+                        selected: themeSettings.style == style,
+                        icon: Icons.check_circle,
+                      ),
                       selected: themeSettings.style == style,
-                      icon: Icons.check_circle,
+                      onTap: () =>
+                          ref.read(themeProvider.notifier).setStyle(style),
+                      showDivider: style != AppThemeStyle.values.last,
                     ),
-                    selected: themeSettings.style == style,
-                    onTap: () =>
-                        ref.read(themeProvider.notifier).setStyle(style),
-                    showDivider: style != AppThemeStyle.values.last,
-                  ),
-              ],
-            ),
-
-            // The preview draws a phone's tab bar, which the desktop window
-            // does not have, so the Settings form leaves it out.
-            if (!MornyeSettingsForm.of(context))
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16 + wideListInset(context),
-                    vertical: 8,
-                  ),
-                  child: _ThemePreviewCard(),
-                ),
-              ),
-
-            if (themeSettings.style == AppThemeStyle.mornye)
-              ...settingsSectionSlivers(
-                title: context.l10n.sectionColor,
-                children: [
-                  _MornyeAccentPicker(
-                    selected: themeSettings.mornyeAccent,
-                    onChanged: ref.read(themeProvider.notifier).setMornyeAccent,
-                  ),
-                  const _MornyeGlassClaritySlider(),
-                  SettingsSwitchItem(
-                    key: const ValueKey('mornye-glass-outlines'),
-                    icon: Icons.rounded_corner,
-                    title: context.l10n.appearanceGlassOutlines,
-                    subtitle: context.l10n.appearanceGlassOutlinesSubtitle,
-                    value: themeSettings.mornyeGlassOutlines,
-                    onChanged: ref
-                        .read(themeProvider.notifier)
-                        .setMornyeGlassOutlines,
-                    showDivider: false,
-                  ),
-                ],
-              )
-            else ...[
-              ...settingsSectionSlivers(
-                title: context.l10n.sectionColor,
-                children: [
-                  SettingsSwitchItem(
-                    icon: Icons.wallpaper,
-                    title: context.l10n.appearanceDynamicColor,
-                    subtitle: context.l10n.appearanceDynamicColorSubtitle,
-                    value: themeSettings.useDynamicColor,
-                    onChanged: (value) => ref
-                        .read(themeProvider.notifier)
-                        .setUseDynamicColor(value),
-                    showDivider: false,
-                  ),
                 ],
               ),
-              if (!themeSettings.useDynamicColor)
+
+              // The preview draws a phone's tab bar, which the desktop window
+              // does not have, so the Settings form leaves it out.
+              if (!MornyeSettingsForm.of(context))
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      16 + wideListInset(context),
-                      12,
-                      16 + wideListInset(context),
-                      0,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16 + wideListInset(context),
+                      vertical: 8,
                     ),
-                    child: _ColorPalettePicker(
-                      currentColor: themeSettings.seedColorValue,
-                      onColorSelected: (color) =>
-                          ref.read(themeProvider.notifier).setSeedColor(color),
-                    ),
+                    child: _ThemePreviewCard(),
                   ),
                 ),
-            ],
 
-            ...settingsSectionSlivers(
-              title: context.l10n.sectionTheme,
-              connected: true,
-              children: [
-                _ThemeModeSelector(
-                  currentMode: themeSettings.themeMode,
-                  onChanged: (mode) =>
-                      ref.read(themeProvider.notifier).setThemeMode(mode),
+              if (themeSettings.style == AppThemeStyle.mornye)
+                ...settingsSectionSlivers(
+                  title: context.l10n.sectionColor,
+                  children: [
+                    _MornyeAccentPicker(
+                      selected: themeSettings.mornyeAccent,
+                      onChanged: ref.read(themeProvider.notifier).setMornyeAccent,
+                    ),
+                    const _MornyeGlassClaritySlider(),
+                    SettingsSwitchItem(
+                      key: const ValueKey('mornye-glass-outlines'),
+                      icon: Icons.rounded_corner,
+                      title: context.l10n.appearanceGlassOutlines,
+                      subtitle: context.l10n.appearanceGlassOutlinesSubtitle,
+                      value: themeSettings.mornyeGlassOutlines,
+                      onChanged: ref
+                          .read(themeProvider.notifier)
+                          .setMornyeGlassOutlines,
+                      showDivider: false,
+                    ),
+                  ],
+                )
+              else ...[
+                ...settingsSectionSlivers(
+                  title: context.l10n.sectionColor,
+                  children: [
+                    SettingsSwitchItem(
+                      icon: Icons.wallpaper,
+                      title: context.l10n.appearanceDynamicColor,
+                      subtitle: context.l10n.appearanceDynamicColorSubtitle,
+                      value: themeSettings.useDynamicColor,
+                      onChanged: (value) => ref
+                          .read(themeProvider.notifier)
+                          .setUseDynamicColor(value),
+                      showDivider: false,
+                    ),
+                  ],
                 ),
-                if (themeSettings.style == AppThemeStyle.material &&
-                    Theme.of(context).brightness == Brightness.dark)
-                  SettingsSwitchItem(
-                    icon: Icons.brightness_2,
-                    title: context.l10n.appearanceAmoledDark,
-                    subtitle: context.l10n.appearanceAmoledDarkSubtitle,
-                    value: themeSettings.useAmoled,
-                    onChanged: (value) =>
-                        ref.read(themeProvider.notifier).setUseAmoled(value),
-                    showDivider: false,
+                if (!themeSettings.useDynamicColor)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        16 + wideListInset(context),
+                        12,
+                        16 + wideListInset(context),
+                        0,
+                      ),
+                      child: _ColorPalettePicker(
+                        currentColor: themeSettings.seedColorValue,
+                        onColorSelected: (color) =>
+                            ref.read(themeProvider.notifier).setSeedColor(color),
+                      ),
+                    ),
                   ),
               ],
-            ),
+
+              ...settingsSectionSlivers(
+                title: context.l10n.sectionTheme,
+                connected: true,
+                children: [
+                  _ThemeModeSelector(
+                    currentMode: themeSettings.themeMode,
+                    onChanged: (mode) =>
+                        ref.read(themeProvider.notifier).setThemeMode(mode),
+                  ),
+                  if (themeSettings.style == AppThemeStyle.material &&
+                      Theme.of(context).brightness == Brightness.dark)
+                    SettingsSwitchItem(
+                      icon: Icons.brightness_2,
+                      title: context.l10n.appearanceAmoledDark,
+                      subtitle: context.l10n.appearanceAmoledDarkSubtitle,
+                      value: themeSettings.useAmoled,
+                      onChanged: (value) =>
+                          ref.read(themeProvider.notifier).setUseAmoled(value),
+                      showDivider: false,
+                    ),
+                ],
+              ),
+            ],
 
             SliverToBoxAdapter(
               child: SettingsGroup(

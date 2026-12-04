@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:material_ui/material_ui.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/app_icon.dart';
@@ -160,6 +161,11 @@ class AppSliverHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // [Mornye Absolute Red] Títulos de pantalla en mayúsculas, como en la
+    // terminal.
+    final title = context.isAbsoluteRed
+        ? this.title.toUpperCase()
+        : this.title;
     // Pages inside a page sheet take its fixed header. A custom [leading]
     // gives way to the sheet's Back, which still runs the page's PopScope.
     if (_showLeading && MornyePageSheetScope.maybeOf(context) != null) {

@@ -67,7 +67,8 @@ class _LogEntryTile extends StatelessWidget {
                         entry.formattedTime,
                         style: TextStyle(
                           fontSize: 11,
-                          fontFamily: 'monospace',
+                          // [Mornye Absolute Red] Cutive Mono en datos técnicos.
+                          fontFamily: context.monoFontFamily,
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -142,7 +143,8 @@ class _LogEntryTile extends StatelessWidget {
                     entry.previewMessage,
                     style: TextStyle(
                       fontSize: 13,
-                      fontFamily: 'monospace',
+                      // [Mornye Absolute Red] Cutive Mono en datos técnicos.
+                      fontFamily: context.monoFontFamily,
                       color: colorScheme.onSurface,
                       height: 1.4,
                     ),
@@ -153,7 +155,8 @@ class _LogEntryTile extends StatelessWidget {
                       entry.previewError!,
                       style: TextStyle(
                         fontSize: 12,
-                        fontFamily: 'monospace',
+                        // [Mornye Absolute Red] Cutive Mono en datos técnicos.
+                        fontFamily: context.monoFontFamily,
                         color: colorScheme.error,
                         height: 1.3,
                       ),
@@ -478,7 +481,8 @@ class _IssueBadge extends StatelessWidget {
               context.l10n.logAffectedDomains(domains!.join(', ')),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
-                fontFamily: 'monospace',
+                // [Mornye Absolute Red] Cutive Mono en datos técnicos.
+                fontFamily: context.monoFontFamily,
                 fontSize: 11,
               ),
             ),

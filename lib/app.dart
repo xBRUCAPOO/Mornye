@@ -20,13 +20,14 @@ import 'package:mornye/services/link/sync/link_sound_sync_runner.dart';
 import 'package:mornye/services/link/sync/link_sync_runner.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_scroll_physics.dart';
-import 'package:mornye/theme/dynamic_color_wrapper.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/l10n/supported_locales.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
 import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
+import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 import 'package:mornye/widgets/android_keyboard_lifecycle.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/desktop/desktop_shortcuts.dart';
@@ -309,7 +310,9 @@ class MornyeApp extends ConsumerWidget {
     );
     final locale = localeFromSetting(localeString);
 
-    return DynamicColorWrapper(
+    // [Mornye Absolute Red] Un único tema negro y rojo en lugar del selector de
+    // estilos: define la identidad de toda la app desde un solo lugar.
+    return AbsoluteRedThemeBuilder(
       builder: (lightTheme, darkTheme, themeMode) {
         final isMornye = lightTheme.extension<MornyeTheme>() != null;
         final reduceMotion =
@@ -321,7 +324,8 @@ class MornyeApp extends ConsumerWidget {
                 Easing.standard,
               );
         return MaterialApp.router(
-          title: AppInfo.appName,
+          // [Mornye Absolute Red] Nombre visible en la lista de recientes.
+          title: AppInfo.displayName,
           debugShowCheckedModeBanner: false,
           theme: lightTheme,
           darkTheme: darkTheme,
@@ -334,10 +338,16 @@ class MornyeApp extends ConsumerWidget {
               ? Duration.zero
               : themeMotion.duration,
           themeAnimationCurve: themeMotion.curve,
-          builder: (context, child) => buildAppContent(
-            context,
-            child,
-            heroAnimationsEnabled: heroAnimationsEnabled,
+          // [Mornye Absolute Red] Animación de arranque y capa de pantalla de
+          // terminal por encima de la app; no interceptan toques.
+          builder: (context, child) => TerminalBootSplash(
+            child: TerminalScreenOverlay(
+              child: buildAppContent(
+                context,
+                child,
+                heroAnimationsEnabled: heroAnimationsEnabled,
+              ),
+            ),
           ),
           routerConfig: router,
           locale: locale,

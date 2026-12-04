@@ -661,7 +661,8 @@ extension _TrackMetadataCards on _TrackMetadataScreenState {
                           displayFilePath,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
-                                fontFamily: 'monospace',
+                                // [Mornye Absolute Red] Cutive Mono en datos técnicos.
+                                fontFamily: context.monoFontFamily,
                                 color: colorScheme.onSurfaceVariant,
                               ),
                           maxLines: 3,

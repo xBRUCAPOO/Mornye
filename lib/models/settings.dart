@@ -743,7 +743,9 @@ class AppSettings {
     this.autoHideLyricsControlsWithAccessibility = false,
     this.compactPlayer = false,
     this.isFirstLaunch = true,
-    this.checkForUpdates = true,
+    // [Mornye Absolute Red] Búsqueda automática apagada por defecto; el
+    // interruptor sigue en Ajustes.
+    this.checkForUpdates = false,
     this.updateChannel = 'stable',
     this.hasSearchedBefore = false,
     this.folderOrganization = 'none',

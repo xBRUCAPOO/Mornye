@@ -143,7 +143,8 @@ AppSettings _$AppSettingsFromJson(Map<String, dynamic> json) => AppSettings(
       json['autoHideLyricsControlsWithAccessibility'] as bool? ?? false,
   compactPlayer: json['compactPlayer'] as bool? ?? false,
   isFirstLaunch: json['isFirstLaunch'] as bool? ?? true,
-  checkForUpdates: json['checkForUpdates'] as bool? ?? true,
+  // [Mornye Absolute Red] Mismo valor por defecto que el modelo (apagado).
+  checkForUpdates: json['checkForUpdates'] as bool? ?? false,
   updateChannel: json['updateChannel'] as String? ?? 'stable',
   hasSearchedBefore: json['hasSearchedBefore'] as bool? ?? false,
   folderOrganization: json['folderOrganization'] as String? ?? 'none',

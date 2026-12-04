@@ -72,7 +72,8 @@ class _OauthLoginLinkPreview extends StatelessWidget {
         text,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
           color: colorScheme.primary,
-          fontFamily: 'monospace',
+          // [Mornye Absolute Red] Cutive Mono en datos técnicos.
+          fontFamily: context.monoFontFamily,
           fontSize: 11,
         ),
       ),
@@ -974,7 +975,8 @@ class _QualityOptionItem extends StatelessWidget {
               quality.id,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: colorScheme.primary,
-                fontFamily: 'monospace',
+                // [Mornye Absolute Red] Cutive Mono en datos técnicos.
+                fontFamily: context.monoFontFamily,
               ),
             ),
       pill: quality.settingsCount > 0

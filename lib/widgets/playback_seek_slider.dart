@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/playback_seek_preview.dart';
+import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 import 'package:mornye/widgets/expressive_seek_track.dart';
 import 'package:mornye/widgets/mornye_player_slider.dart';
 
@@ -134,28 +136,42 @@ class _PlaybackSeekSliderState extends State<PlaybackSeekSlider> {
         ),
       );
     }
+    final slider = Slider(
+      value: enabled
+          ? (_previewMs ?? widget.position.inMilliseconds.toDouble()).clamp(
+              0,
+              maxMs,
+            )
+          : 0,
+      max: maxMs,
+      // Keeps the default 48dp height around the 20dp thumb.
+      padding: widget.edgeAligned
+          ? const EdgeInsets.symmetric(vertical: 14)
+          : null,
+      onChangeStart: enabled ? _start : null,
+      onChanged: enabled ? _preview : null,
+      onChangeEnd: enabled ? _commit : null,
+    );
+    // [Mornye Absolute Red] Barra de progreso roja por segmentos con cursor
+    // vertical; la lógica de arrastre y salto es la original.
+    if (context.isAbsoluteRed) {
+      return SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          trackHeight: 8,
+          inactiveTrackColor: AbsoluteRedPalette.redLineSoft,
+          trackShape: const TerminalSliderTrackShape(),
+          thumbShape: const TerminalSliderThumbShape(),
+        ),
+        child: slider,
+      );
+    }
     return ExpressiveSeekTrack(
       playing:
           widget.playing &&
           enabled &&
           widget.position < widget.duration &&
           _previewMs == null,
-      child: Slider(
-        value: enabled
-            ? (_previewMs ?? widget.position.inMilliseconds.toDouble()).clamp(
-                0,
-                maxMs,
-              )
-            : 0,
-        max: maxMs,
-        // Keeps the default 48dp height around the 20dp thumb.
-        padding: widget.edgeAligned
-            ? const EdgeInsets.symmetric(vertical: 14)
-            : null,
-        onChangeStart: enabled ? _start : null,
-        onChanged: enabled ? _preview : null,
-        onChangeEnd: enabled ? _commit : null,
-      ),
+      child: slider,
     );
   }
 }

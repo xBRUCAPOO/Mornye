@@ -182,7 +182,8 @@ class _ReorganizeConfirmDialog extends StatelessWidget {
     final examples = plan.moves.take(_reorganizeExampleCount).toList();
     final remaining = plan.moves.length - examples.length;
     final pathStyle = theme.textTheme.bodySmall?.copyWith(
-      fontFamily: 'monospace',
+      // [Mornye Absolute Red] Cutive Mono en datos técnicos.
+      fontFamily: context.monoFontFamily,
       color: colorScheme.onSurfaceVariant,
     );
     final arrowSize = MediaQuery.textScalerOf(

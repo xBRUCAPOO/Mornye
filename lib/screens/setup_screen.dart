@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/material_expressive.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
@@ -812,12 +813,23 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
             onPressed: _isLoading || _selectedDirectory == null
                 ? null
                 : _completeSetup,
+            // [Mornye Absolute Red] Usa los colores del tema (fondo negro, aro
+            // rojo) en lugar de un botón rojo relleno.
             label: _isLoading
-                ? AppLoadingIndicator(size: 20, color: colorScheme.onPrimary)
+                ? AppLoadingIndicator(
+                    size: 20,
+                    color: context.isAbsoluteRed
+                        ? colorScheme.primary
+                        : colorScheme.onPrimary,
+                  )
                 : Text(context.l10n.setupGetStarted),
             icon: const Icon(Icons.check),
-            backgroundColor: colorScheme.primary,
-            foregroundColor: colorScheme.onPrimary,
+            backgroundColor: context.isAbsoluteRed
+                ? null
+                : colorScheme.primary,
+            foregroundColor: context.isAbsoluteRed
+                ? null
+                : colorScheme.onPrimary,
           );
 
     Widget content = Column(

@@ -99,6 +99,11 @@ extension _MainShellStartupPrompts on _MainShellState {
     _hasCheckedUpdate = true;
 
     final settings = ref.read(settingsProvider);
+    // [Mornye Absolute Red] Las versiones publicadas son las de Mornye
+    // original (otra firma: no se instalan sobre esta). Por eso solo se busca
+    // si el usuario lo activa, y nunca se obliga a actualizar.
+    final absoluteRed = context.isAbsoluteRed;
+    if (absoluteRed && !settings.checkForUpdates) return false;
 
     // The check runs even when the user disabled update prompts: versions
     // that fall forceUpdateThreshold stable releases behind must update, and
@@ -109,6 +114,7 @@ extension _MainShellStartupPrompts on _MainShellState {
     if (updateInfo == null || !mounted) return false;
 
     final forced =
+        !absoluteRed &&
         updateInfo.releasesBehind >= UpdateChecker.forceUpdateThreshold;
     if (!forced && !settings.checkForUpdates) return false;
 

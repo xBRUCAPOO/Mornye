@@ -124,8 +124,10 @@ class RewindShareCard extends StatelessWidget {
                   const Spacer(),
                   Row(
                     children: [
+                      // [Mornye Absolute Red] Firma de la imagen compartida
+                      // con el logo y el nombre nuevos.
                       Image.asset(
-                        'assets/images/logo-transparent.png',
+                        context.brandMarkAsset,
                         width: 22,
                         height: 22,
                         cacheWidth:
@@ -137,7 +139,7 @@ class RewindShareCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        l10n.appName,
+                        context.brandName(l10n.appName),
                         style: textTheme.labelLarge?.copyWith(
                           color: Colors.white,
                         ),

@@ -22,6 +22,7 @@ import 'package:mornye/providers/song_lyrics_offset_provider.dart';
 import 'package:mornye/routes/now_playing_route.dart';
 import 'package:mornye/screens/equalizer_screen.dart';
 import 'package:mornye/screens/lyrics_share_screen.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/cover_palette.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/theme/player_artwork_theme.dart';
@@ -32,6 +33,7 @@ import 'package:mornye/utils/lyrics_parser.dart';
 import 'package:mornye/utils/playback_seek_preview.dart';
 import 'package:mornye/utils/synced_lyrics_scroll.dart';
 import 'package:mornye/utils/view_display.dart';
+import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/app_icon.dart';
@@ -362,7 +364,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     if (!mounted || artUri == null) return;
     if (context.isMornye) {
       unawaited(CoverPalette.resolveSourceColor(artUri));
-    } else {
+    } else if (!context.isAbsoluteRed) {
+      // [Mornye Absolute Red] No se calculan colores de la carátula: no se usan.
       PlayerArtworkTheme.warm(artUri, Theme.of(context).brightness);
     }
   }
@@ -438,9 +441,13 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     }
     final mediaItem = ref.watch(currentMediaItemProvider).value;
     final mornye = context.isMornye;
+    // [Mornye Absolute Red] Si no se eligió un estilo de carátula, se usa la
+    // carátula enmarcada (no la de pantalla completa). La elección guardada se
+    // respeta.
+    final framedByDefault = mornye || context.isAbsoluteRed;
     final fullScreenCover = ref.watch(
       settingsProvider.select(
-        (s) => s.playerCoverStyleFor(mornye: mornye) == 'fullscreen',
+        (s) => s.playerCoverStyleFor(mornye: framedByDefault) == 'fullscreen',
       ),
     );
     final coverFade = ref.watch(
@@ -1068,8 +1075,15 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     );
     if (!mornye) {
       if (!materialBackdrop) {
+        // [Mornye Absolute Red] Cuadrícula táctica y halo rojo detrás del
+        // reproductor.
         return _lyricsPointerListener(
-          PlayerArtworkSurface(surface: colorScheme.surface, child: player),
+          PlayerArtworkSurface(
+            surface: colorScheme.surface,
+            child: context.isAbsoluteRed
+                ? TerminalGridBackdrop(child: player)
+                : player,
+          ),
         );
       }
       return Stack(

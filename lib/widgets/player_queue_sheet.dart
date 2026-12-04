@@ -4,6 +4,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/material_expressive.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
@@ -306,7 +307,14 @@ class _PlayerQueueSheetState extends ConsumerState<PlayerQueueSheet> {
                       color: isCurrent
                           ? colorScheme.primaryContainer
                           : rowColor,
-                      shape: RoundedRectangleBorder(borderRadius: radius),
+                      // [Mornye Absolute Red] La canción actual lleva aro
+                      // rojo; las demás, un borde tenue.
+                      shape: RoundedRectangleBorder(
+                        borderRadius: radius,
+                        side: isCurrent && context.isAbsoluteRed
+                            ? BorderSide(color: colorScheme.primary)
+                            : connectedRowSide(context),
+                      ),
                       clipBehavior: Clip.antiAlias,
                       child: ListTile(
                         key: i == 0 ? _firstRowKey : null,
@@ -318,7 +326,9 @@ class _PlayerQueueSheetState extends ConsumerState<PlayerQueueSheet> {
                         leading: _LazyArtworkRadiusMorph(
                           active: expressive && isCurrent,
                           motion: artworkMotion,
-                          restingRadius: 8,
+                          restingRadius: context.isAbsoluteRed
+                              ? AbsoluteRedThemes.radiusSmall
+                              : 8,
                           activeRadius: 22,
                           child: SizedBox.square(
                             dimension: 44,
@@ -340,7 +350,9 @@ class _PlayerQueueSheetState extends ConsumerState<PlayerQueueSheet> {
                                       child: Consumer(
                                         builder: (context, ref, _) =>
                                             NowPlayingIndicator(
-                                              color: Colors.white,
+                                              color: context.isAbsoluteRed
+                                                  ? colorScheme.primary
+                                                  : Colors.white,
                                               playing: ref.watch(
                                                 playbackPlayingProvider,
                                               ),
@@ -361,7 +373,9 @@ class _PlayerQueueSheetState extends ConsumerState<PlayerQueueSheet> {
                                 ? FontWeight.w600
                                 : FontWeight.normal,
                             color: isCurrent
-                                ? colorScheme.onPrimaryContainer
+                                ? (context.isAbsoluteRed
+                                      ? colorScheme.primary
+                                      : colorScheme.onPrimaryContainer)
                                 : colorScheme.onSurface,
                           ),
                         ),

@@ -10,6 +10,7 @@ import 'package:material_color_utilities/hct/hct.dart';
 import 'package:material_color_utilities/quantize/quantizer_celebi.dart';
 import 'package:material_color_utilities/score/score.dart';
 import 'package:mornye/services/platform_bridge.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/cached_cover_image.dart';
 
@@ -618,7 +619,9 @@ class _CoverPaletteBuilderState extends State<CoverPaletteBuilder> {
     // Material headers give black and white covers a neutral scheme. Mornye
     // keeps the tonal one and shades neutral covers from the source colour.
     final neutral = !context.isMornye;
-    if (source == null || source.isEmpty) {
+    // [Mornye Absolute Red] Las cabeceras de álbum y artista usan la paleta de
+    // la app en lugar de los colores extraídos de la imagen.
+    if (source == null || source.isEmpty || context.isAbsoluteRed) {
       _resolveGeneration++;
       _resolvedSource = null;
       _resolvedBrightness = null;

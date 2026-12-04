@@ -28,6 +28,7 @@ import 'package:mornye/services/suggestion_outcomes.dart';
 import 'package:mornye/screens/listening_statistics_screen.dart';
 import 'package:mornye/screens/equalizer_screen.dart';
 import 'package:mornye/screens/settings/windows_dolby_setting_item.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/android_tv.dart';
@@ -261,7 +262,11 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
         defaultTargetPlatform == TargetPlatform.linux;
     final macSpatialAudio = spatialAudioPlatform == SpatialAudioPlatform.macos;
     final colorScheme = Theme.of(context).colorScheme;
-    final coverStyle = settings.playerCoverStyleFor(mornye: context.isMornye);
+    // [Mornye Absolute Red] El valor por defecto mostrado coincide con el que
+    // usa el reproductor (carátula enmarcada).
+    final coverStyle = settings.playerCoverStyleFor(
+      mornye: context.isMornye || context.isAbsoluteRed,
+    );
     // The charging rule applies to Android's background sweep only.
     final chargingOption = settings.songAnalysis && Platform.isAndroid;
     final androidAudio =

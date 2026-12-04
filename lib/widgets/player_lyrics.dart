@@ -18,6 +18,7 @@ import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/runtime_profile_provider.dart';
 import 'package:mornye/providers/song_lyrics_offset_provider.dart';
 import 'package:mornye/providers/theme_provider.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
@@ -1305,8 +1306,17 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
               final isActive = _activeLines.contains(index);
               final isPast = index < active;
 
+              // [Mornye Absolute Red] Línea actual en rojo, pasadas en gris y
+              // futuras en blanco hueso.
+              final absoluteRed = context.isAbsoluteRed;
               final color = mornye
                   ? Colors.white
+                  : absoluteRed
+                  ? (isActive
+                        ? widget.colorScheme.primary
+                        : isPast
+                        ? AbsoluteRedPalette.lyricPast
+                        : widget.colorScheme.onSurface)
                   : isActive
                   ? widget.colorScheme.onSurface
                   : isPast
@@ -1490,7 +1500,13 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
                       child: AnimatedOpacity(
                         opacity: mornye
                             ? (isActive || highContrast ? 1 : 0.48)
-                            : (isActive ? 1.0 : (isPast ? 0.55 : 0.85)),
+                            // [Mornye Absolute Red] El gris ya marca lo
+                            // cantado: no se atenúa además tanto.
+                            : (isActive
+                                  ? 1.0
+                                  : (isPast
+                                        ? (absoluteRed ? 0.9 : 0.55)
+                                        : 0.85)),
                         duration: motion,
                         // A word-timed line brightens at once for the same
                         // reason; other lines brighten as they arrive.

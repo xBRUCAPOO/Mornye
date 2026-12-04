@@ -138,7 +138,7 @@ class PlayerWidgetProvider : AppWidgetProvider() {
                 val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 150)
                 val created = mutableListOf<Bitmap>()
                 val views = render(
-                    context, state, cover, prefs.getString("theme_$id", "artwork"),
+                    context, state, cover, /* [Mornye Absolute Red] widget nuevo = estilo terminal */ prefs.getString("theme_$id", "dark"),
                     prefs.getBoolean("artist_$id", true), width, height,
                     ownedBitmaps = created,
                 )
@@ -283,6 +283,8 @@ class PlayerWidgetProvider : AppWidgetProvider() {
          * system provides them. Artwork derives tonal roles from the cover.
          */
         fun palette(context: Context, theme: String?, seed: Int): Palette {
+            // [Mornye Absolute Red] "Oscuro" usa la paleta terminal fija; "Portada" y "Claro" siguen igual.
+            if (theme == "dark") return absoluteRedPalette(context)
             if (theme != "light" && theme != "dark") return tonalPalette(seed, dark = true)
             val dark = theme == "dark"
             if (Build.VERSION.SDK_INT < 31) return tonalPalette(0xff6750a4.toInt(), dark)
@@ -299,6 +301,17 @@ class PlayerWidgetProvider : AppWidgetProvider() {
                 c(android.R.color.system_accent2_900),
             )
         }
+
+        /** [Mornye Absolute Red] Negro dominante, iconos rojos y texto hueso, sacados de colors.xml. */
+        private fun absoluteRedPalette(context: Context) = Palette(
+            container = context.getColor(R.color.arBlack),
+            onContainer = context.getColor(R.color.arPaper),
+            onContainerVariant = context.getColor(R.color.arPaperMuted),
+            primary = context.getColor(R.color.arRedContainer),
+            onPrimary = context.getColor(R.color.arRed),
+            tonal = context.getColor(R.color.arSurface),
+            onTonal = context.getColor(R.color.arPaper),
+        )
 
         private fun tonalPalette(seed: Int, dark: Boolean): Palette {
             val hsl = FloatArray(3)

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/material_expressive.dart';
 import 'package:mornye/widgets/app_icon.dart';
@@ -19,13 +20,19 @@ import 'package:mornye/utils/adaptive_layout.dart';
 /// The neutral grouped fill used in Settings, including AMOLED themes.
 Color settingsGroupColor(BuildContext context) {
   final colorScheme = Theme.of(context).colorScheme;
-  if (context.isMornye) return colorScheme.surfaceContainer;
+  // [Mornye Absolute Red] Filas sobre un panel casi negro, no gris neutro.
+  if (context.isMornye || context.isAbsoluteRed) {
+    return colorScheme.surfaceContainer;
+  }
   return Color.alphaBlend(settingsGroupOverlay(context), colorScheme.surface);
 }
 
 /// The tint the Material [settingsGroupColor] lays over the page surface.
 Color settingsGroupOverlay(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
+    // [Mornye Absolute Red] Sin velo gris: la barra inferior queda negra.
+    context.isAbsoluteRed
+    ? AbsoluteRedPalette.transparent
+    : Theme.of(context).brightness == Brightness.dark
     ? Colors.white.withValues(alpha: 0.08)
     : Colors.black.withValues(alpha: 0.04);
 
@@ -216,6 +223,12 @@ double settingsHorizontalInset(BuildContext context, double maxWidth) {
           : 0);
 }
 
+/// [Mornye Absolute Red] Borde fino rojo de las filas agrupadas; sin el tema
+/// no hay borde, como en el original.
+BorderSide connectedRowSide(BuildContext context) => context.isAbsoluteRed
+    ? const BorderSide(color: AbsoluteRedPalette.redLineSoft)
+    : BorderSide.none;
+
 /// Corners of one row in an expressive connected list: the card radius at the
 /// [first] and [last] ends of the run, tight corners between rows.
 BorderRadius connectedRowRadius(
@@ -341,6 +354,7 @@ class SettingsGroup extends StatelessWidget {
                       first: index == 0,
                       last: index == last,
                     ),
+                    side: connectedRowSide(context),
                   ),
                   child: row,
                 ),
@@ -404,6 +418,7 @@ class ConnectedGroupRow extends StatelessWidget {
               first: index == 0,
               last: index == count - 1,
             ),
+            side: connectedRowSide(context),
           ),
           child: child,
         ),
@@ -900,11 +915,17 @@ class SettingsSectionHeader extends StatelessWidget {
         child: SettingsFormHeader(title: title),
       );
     }
+    // [Mornye Absolute Red] Encabezado de sección "// TÍTULO" en rojo; los
+    // lectores de pantalla siguen leyendo el título original.
+    final terminal = context.isAbsoluteRed;
     final label = Text(
-      title,
+      terminal ? '// ${title.toUpperCase()}' : title,
+      semanticsLabel: terminal ? title : null,
       style:
           (context.isMornye
                   ? Theme.of(context).textTheme.bodyLarge
+                  : terminal
+                  ? Theme.of(context).textTheme.labelLarge
                   : Theme.of(context).textTheme.titleSmall)
               ?.copyWith(
                 color: context.isMornye

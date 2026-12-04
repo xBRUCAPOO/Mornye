@@ -11,6 +11,7 @@ import 'package:material_3_expressive/material_3_expressive.dart'
 import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus, XFile;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mornye/l10n/l10n.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/cover_palette.dart';
@@ -1315,8 +1316,10 @@ class ShareCardBrand extends StatelessWidget {
       children: [
         // The asset is the bare mark, so it only needs the card's text
         // color.
+        // [Mornye Absolute Red] Firma de la letra compartida con el logo y el
+        // nombre nuevos.
         Image.asset(
-          'assets/images/logo-transparent.png',
+          context.brandMarkAsset,
           width: 26,
           height: 26,
           color: foreground,
@@ -1324,7 +1327,7 @@ class ShareCardBrand extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          context.l10n.appName,
+          context.brandName(context.l10n.appName),
           style: TextStyle(
             color: foreground,
             fontSize: 13,

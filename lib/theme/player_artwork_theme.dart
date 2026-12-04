@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/cover_palette.dart';
 import 'package:mornye/widgets/cached_cover_image.dart';
@@ -141,8 +142,13 @@ class _PlayerArtworkThemeState extends State<PlayerArtworkTheme>
 
   /// Starts one palette job when the cover or the brightness changes.
   void _sync() {
-    final source = coverImageSource(widget.artUri);
-    final brightness = Theme.of(context).brightness;
+    final theme = Theme.of(context);
+    // [Mornye Absolute Red] El reproductor mantiene negro y rojo: no toma
+    // colores de la carátula (la carátula sí se muestra a color).
+    final source = theme.extension<AbsoluteRedTheme>() != null
+        ? null
+        : coverImageSource(widget.artUri);
+    final brightness = theme.brightness;
     if (source == _source && brightness == _brightness) return;
     // The first frame and a brightness change have no scheme worth keeping.
     final keepPrevious = brightness == _brightness;

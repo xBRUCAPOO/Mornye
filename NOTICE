@@ -9,3 +9,7 @@ version 3 only. See LICENSE and COPYING for the complete terms.
 Third-party components retain their own copyrights and licenses. Their notices
 are included in third_party/, rust_backend/NOTICE, assets/licenses/, and the
 application's Licenses page.
+
+[Mornye Absolute Red] Modified version (2026-12), unofficial and not affiliated
+with the Mornye project. Changes are visual identity, build workflow and the
+update-check default; see ABSOLUTE_RED.md.

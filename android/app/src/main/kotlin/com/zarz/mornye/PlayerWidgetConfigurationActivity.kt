@@ -22,7 +22,8 @@ import org.json.JSONObject
 /** Bottom sheet that styles one player widget, previewing the real widget live. */
 class PlayerWidgetConfigurationActivity : Activity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
-    private var theme = "artwork"
+    // [Mornye Absolute Red] El configurador arranca en el estilo terminal.
+    private var theme = "dark"
     private var showArtist = true
     private var cover: Bitmap? = null
     private lateinit var state: JSONObject
@@ -36,7 +37,7 @@ class PlayerWidgetConfigurationActivity : Activity() {
         widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) { finish(); return }
         val prefs = PlayerWidgetProvider.preferences(this)
-        theme = prefs.getString("theme_$widgetId", "artwork") ?: "artwork"
+        theme = prefs.getString("theme_$widgetId", "dark") ?: "dark"
         showArtist = prefs.getBoolean("artist_$widgetId", true)
         state = PlayerWidgetProvider.state(this)
         cover = PlayerWidgetProvider.cover(this, state)

@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/material_expressive.dart';
 import 'package:mornye/theme/mornye_theme.dart';
@@ -45,10 +46,27 @@ class ExpressiveButton extends StatelessWidget {
     );
   }
 
+  /// [Mornye Absolute Red] Un botón pintado de rojo relleno pasa al estilo de
+  /// terminal del tema (fondo negro, aro y texto rojos): conserva tamaño y
+  /// márgenes, y descarta sus colores y forma.
+  static ButtonStyle? _terminalStyle(BuildContext context, ButtonStyle? style) {
+    if (style == null || !context.isAbsoluteRed) return style;
+    final primary = Theme.of(context).colorScheme.primary;
+    if (style.backgroundColor?.resolve(const {}) != primary) return style;
+    return ButtonStyle(
+      minimumSize: style.minimumSize,
+      maximumSize: style.maximumSize,
+      fixedSize: style.fixedSize,
+      padding: style.padding,
+      textStyle: style.textStyle,
+      iconSize: style.iconSize,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final icon = this.icon == null ? null : symbolIconWidget(this.icon!);
-    final style = _inThemeFont(context, this.style);
+    final style = _inThemeFont(context, _terminalStyle(context, this.style));
     if (context.isMornye) {
       return _buildMornye(context, icon: icon, style: style);
     }

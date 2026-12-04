@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/material_expressive.dart';
 
 class ExpressiveNavigationBar extends StatelessWidget {
@@ -21,14 +22,32 @@ class ExpressiveNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!materialExpressiveEnabled(context)) {
-      return NavigationBar(
+      // [Mornye Absolute Red] El indicador de pestaña se anima suavemente,
+      // salvo que Android tenga las animaciones desactivadas.
+      final terminal = context.isAbsoluteRed;
+      final animate = terminal && !MediaQuery.disableAnimationsOf(context);
+      final bar = NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
-        animationDuration: Duration.zero,
+        animationDuration: animate
+            ? const Duration(milliseconds: 250)
+            : Duration.zero,
         elevation: 0,
         height: isTablet ? 72 : 64,
         backgroundColor: backgroundColor,
         destinations: destinations,
+      );
+      if (!terminal) return bar;
+      // [Mornye Absolute Red] Hilo rojo que separa la barra del mini
+      // reproductor.
+      return DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: const BoxDecoration(
+          border: Border(
+            top: BorderSide(color: AbsoluteRedPalette.redLineSoft),
+          ),
+        ),
+        child: bar,
       );
     }
     return MaterialExpressiveScope(

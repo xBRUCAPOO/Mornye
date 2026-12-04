@@ -5,6 +5,7 @@ import 'package:mornye/services/cover_cache_manager.dart';
 import 'package:mornye/constants/app_info.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/theme/mornye_icons.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
 import 'package:mornye/utils/nav_bar_inset.dart';
@@ -226,7 +227,9 @@ class AboutPage extends StatelessWidget {
                   subtitle: AppInfo.license,
                   onTap: () => showLicensePage(
                     context: context,
-                    applicationName: AppInfo.appName,
+                    // [Mornye Absolute Red] Nombre visible en licencias; los
+                    // avisos originales se conservan.
+                    applicationName: context.brandName(AppInfo.appName),
                     applicationVersion: AppInfo.displayVersion,
                     applicationLegalese: AppInfo.copyright,
                   ),
@@ -315,19 +318,28 @@ class _AppHeaderCard extends StatelessWidget {
               Container(
                 width: logoSize,
                 height: logoSize,
+                // [Mornye Absolute Red] Disco negro con aro rojo (sin bloques
+                // rojos rellenos) y logo xB.
                 decoration: BoxDecoration(
-                  color: colorScheme.primary,
+                  color: context.isAbsoluteRed
+                      ? colorScheme.surface
+                      : colorScheme.primary,
+                  border: context.isAbsoluteRed
+                      ? Border.all(color: colorScheme.primary, width: 1.5)
+                      : null,
                   shape: BoxShape.circle,
                 ),
                 // The asset is the bare mark, so inset it within the disc.
                 padding: EdgeInsets.all(logoSize * 0.24),
                 child: Image.asset(
-                  'assets/images/logo-transparent.png',
+                  context.brandMarkAsset,
                   cacheWidth:
                       (logoSize * MediaQuery.devicePixelRatioOf(context))
                           .ceil()
                           .clamp(64, 512),
-                  color: colorScheme.onPrimary,
+                  color: context.isAbsoluteRed
+                      ? colorScheme.primary
+                      : colorScheme.onPrimary,
                   fit: BoxFit.contain,
                   errorBuilder: (_, _, _) => ClipRRect(
                     borderRadius: BorderRadius.circular(24),
@@ -346,7 +358,7 @@ class _AppHeaderCard extends StatelessWidget {
               ),
               SizedBox(height: titleGap),
               Text(
-                AppInfo.appName,
+                context.brandName(AppInfo.appName),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,

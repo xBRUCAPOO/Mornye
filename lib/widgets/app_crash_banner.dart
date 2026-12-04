@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/app_crash_report.dart';
 import 'package:mornye/providers/app_crash_provider.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
@@ -156,7 +157,8 @@ class _AppCrashBannerState extends ConsumerState<AppCrashBanner> {
           crash.report,
           style: TextStyle(
             fontSize: 13,
-            fontFamily: 'monospace',
+            // [Mornye Absolute Red] Cutive Mono en datos técnicos.
+            fontFamily: context.monoFontFamily,
             color: colorScheme.onSurface,
             height: 1.4,
           ),

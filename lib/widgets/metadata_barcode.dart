@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/utils/retail_barcode.dart';
 
 class MetadataBarcode extends StatelessWidget {
@@ -88,9 +89,10 @@ class MetadataBarcode extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.fade,
                         softWrap: false,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Colors.black,
-                          fontFamily: 'monospace',
+                          // [Mornye Absolute Red] Cutive Mono en datos técnicos.
+                          fontFamily: context.monoFontFamily,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 2.2,
