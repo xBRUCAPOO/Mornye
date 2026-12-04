@@ -939,7 +939,9 @@ void main() {
           .where(
             (file) =>
                 shapeOverride.hasMatch(file.readAsStringSync()) &&
-                _basename(file) != 'app_theme.dart',
+                _basename(file) != 'app_theme.dart' &&
+                // [Mornye Absolute Red] También define un tema, no es un uso suelto.
+                _basename(file) != 'absolute_red_theme.dart',
           )
           .map(_basename)
           .toList();
