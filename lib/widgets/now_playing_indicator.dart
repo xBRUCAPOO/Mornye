@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/widgets/decorative_phase.dart';
 
 /// Three equalizer bars that mark the current track in a list.
@@ -94,7 +95,12 @@ class _NowPlayingIndicatorState extends State<NowPlayingIndicator>
       child: RepaintBoundary(
         child: CustomPaint(
           size: Size.square(widget.size),
-          painter: _EqualizerPainter(progress: _phase, color: color),
+          painter: _EqualizerPainter(
+            progress: _phase,
+            color: color,
+            // [Mornye Absolute Red] Barras rectas, sin puntas redondeadas.
+            square: context.isAbsoluteRed,
+          ),
         ),
       ),
     );
@@ -102,11 +108,15 @@ class _NowPlayingIndicatorState extends State<NowPlayingIndicator>
 }
 
 class _EqualizerPainter extends CustomPainter {
-  _EqualizerPainter({required this.progress, required this.color})
-    : super(repaint: progress);
+  _EqualizerPainter({
+    required this.progress,
+    required this.color,
+    this.square = false,
+  }) : super(repaint: progress);
 
   final ValueListenable<double> progress;
   final Color color;
+  final bool square;
 
   /// Two waves per bar, each a whole number of cycles per loop so the loop
   /// has no seam. At rest (progress 0) the bars read tall, taller, short.
@@ -144,7 +154,7 @@ class _EqualizerPainter extends CustomPainter {
             barWidth,
             height,
           ),
-          Radius.circular(barWidth / 2),
+          square ? Radius.zero : Radius.circular(barWidth / 2),
         ),
         paint,
       );
@@ -153,5 +163,7 @@ class _EqualizerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_EqualizerPainter oldDelegate) =>
-      color != oldDelegate.color || progress != oldDelegate.progress;
+      color != oldDelegate.color ||
+      square != oldDelegate.square ||
+      progress != oldDelegate.progress;
 }

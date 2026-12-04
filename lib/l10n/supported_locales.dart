@@ -14,6 +14,9 @@ const List<Locale> filteredSupportedLocales = <Locale>[
   Locale('en'),
   Locale('ko'),
   Locale('fr'),
+  // [Absolute Red] Español latinoamericano completo. Va antes que es_ES para que
+  // un teléfono en es_AR, es_MX, es_US, etc. use esta traducción.
+  Locale('es'),
   Locale('es', 'ES'),
   Locale('de'),
   Locale('uk'),
@@ -31,6 +34,8 @@ const Set<String> filteredLocaleCodes = <String>{
   'en',
   'ko',
   'fr',
+  // [Absolute Red] Genera la clase del español latinoamericano (app_es.arb).
+  'es',
   'es_ES',
   'de',
   'uk',

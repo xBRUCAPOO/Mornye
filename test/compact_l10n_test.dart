@@ -11,7 +11,8 @@ void main() {
       AppLocalizations.supportedLocales.toSet(),
       equals(filteredSupportedLocales.toSet()),
     );
-    expect(AppLocalizations.supportedLocales, hasLength(13));
+    // [Absolute Red] 14 idiomas: se sumó el español latinoamericano ('es').
+    expect(AppLocalizations.supportedLocales, hasLength(14));
   });
 
   test('all active locales and language fallbacks resolve and inherit en', () {
@@ -41,6 +42,10 @@ void main() {
     expect(zh.settingsTitle, isNot(en.settingsTitle));
     final es = lookupAppLocalizations(const Locale('es', 'ES'));
     expect(es.settingsTitle, isNot(en.settingsTitle));
+    // [Absolute Red] Un teléfono en español de Argentina usa la traducción latam.
+    final latam = lookupAppLocalizations(const Locale('es', 'AR'));
+    expect(latam.localeName, 'es');
+    expect(latam.settingsTitle, isNot(en.settingsTitle));
     final pt = lookupAppLocalizations(const Locale('pt', 'PT'));
     expect(pt.settingsTitle, isNot(en.settingsTitle));
   });

@@ -5,12 +5,12 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
@@ -45,6 +45,8 @@ class PlayerWidgetConfigurationActivity : Activity() {
         setContentView(R.layout.widget_player_configure)
         sheet = findViewById(R.id.config_sheet)
         preview = findViewById(R.id.config_preview)
+        // [Mornye Absolute Red] Todos los textos de esta pantalla en Quantico.
+        useQuantico(sheet)
         val bottomPadding = sheet.paddingBottom
         sheet.setOnApplyWindowInsetsListener { view, insets ->
             val bottom = if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -153,12 +155,13 @@ class PlayerWidgetConfigurationActivity : Activity() {
         val accent = getColor(R.color.widgetAccent)
         swatch.background = GradientDrawable().apply {
             setColor(swatch.tag as Int)
-            cornerRadius = dp(if (selected) 28 else 16).toFloat()
-            setStroke(dp(if (selected) 3 else 1), if (selected) accent else getColor(R.color.widgetTrack))
+            // [Mornye Absolute Red] Casi recto; la selección se marca con el aro rojo.
+            cornerRadius = dp(8).toFloat()
+            setStroke(dp(if (selected) 2 else 1), if (selected) accent else getColor(R.color.widgetTrack))
         }
         (tile.getChildAt(1) as TextView).apply {
             setTextColor(if (selected) accent else getColor(R.color.widgetTextSecondary))
-            typeface = Typeface.create("sans-serif-medium", if (selected) Typeface.BOLD else Typeface.NORMAL)
+            typeface = ArWidgetText.typeface(this@PlayerWidgetConfigurationActivity, selected)
         }
         tile.isSelected = selected
     }
@@ -169,6 +172,12 @@ class PlayerWidgetConfigurationActivity : Activity() {
             cornerRadius = dp(radius).toFloat()
             setSize(dp(width), dp(height))
         }
+    }
+
+    /** [Mornye Absolute Red] Aplica Quantico a [view] y a todos sus hijos. */
+    private fun useQuantico(view: View) {
+        if (view is TextView) view.typeface = ArWidgetText.typeface(this, view.typeface?.isBold == true)
+        if (view is ViewGroup) for (index in 0 until view.childCount) useQuantico(view.getChildAt(index))
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()

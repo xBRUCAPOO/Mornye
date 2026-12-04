@@ -745,6 +745,20 @@ class _LibrarySectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // [Mornye Absolute Red] Encabezado "// MES AÑO" en Quantico con una línea
+    // roja a la derecha; el lector de pantalla lee el texto original.
+    final terminal = context.isAbsoluteRed;
+    final text = Text(
+      terminal ? '// ${label.toUpperCase()}' : label,
+      semanticsLabel: terminal ? label : null,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w700,
+        color: theme.colorScheme.primary,
+        letterSpacing: terminal ? 1.4 : null,
+      ),
+    );
     // Opaque, so the pinned header covers the rows scrolling under it.
     return ColoredBox(
       color: theme.scaffoldBackgroundColor,
@@ -752,15 +766,31 @@ class _LibrarySectionHeader extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
         child: Semantics(
           header: true,
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: theme.colorScheme.primary,
-            ),
-          ),
+          // La línea va detrás y el texto la tapa, así el mes nunca se corta.
+          child: terminal
+              ? SizedBox(
+                  width: double.infinity,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Center(
+                          child: Container(
+                            height: 1,
+                            color: theme.colorScheme.outline,
+                          ),
+                        ),
+                      ),
+                      ColoredBox(
+                        color: theme.scaffoldBackgroundColor,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 10),
+                          child: text,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : text,
         ),
       ),
     );

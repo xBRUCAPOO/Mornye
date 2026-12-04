@@ -14,11 +14,20 @@
                 android:ellipsize="end" android:fontFamily="sans-serif" android:includeFontPadding="false" android:letterSpacing="-0.01"
                 android:singleLine="true" android:text="@string/player_widget_name" android:textColor="@color/widgetTextPrimary"
                 android:textSize="18sp" android:textStyle="bold" />
+            <!-- [Mornye Absolute Red] Mismo texto dibujado en Quantico. -->
+            <ImageView android:id="@+id/player_widget_title_image" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:adjustViewBounds="true" android:scaleType="fitStart" android:visibility="gone" />
             <TextView android:id="@+id/player_widget_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="2dp" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:singleLine="true"
                 android:text="@string/player_widget_empty" android:textColor="@color/widgetTextSecondary" android:textSize="14sp" />
+            <!-- [Mornye Absolute Red] Mismo texto dibujado en Quantico. -->
+            <ImageView android:id="@+id/player_widget_artist_image" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:adjustViewBounds="true" android:scaleType="fitStart" android:visibility="gone" />
             <include layout="@layout/widget_player_controls" android:layout_width="match_parent" android:layout_height="48dp"
                 android:layout_marginTop="10dp" />
         </LinearLayout>
     </LinearLayout>
+    <!-- [Mornye Absolute Red] Marco rojo; solo se muestra con el estilo terminal. -->
+    <ImageView android:id="@+id/player_widget_frame" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:src="@drawable/widget_ar_frame" android:visibility="gone" android:importantForAccessibility="no" />
 </FrameLayout>

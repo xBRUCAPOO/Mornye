@@ -1,6 +1,7 @@
-# [Mornye Absolute Red] Compila y firma el APK ARM64 en GitHub Actions.
-# Sigue los mismos pasos que el job de Android de release.yml (repo oficial),
-# pero sin Discord SDK (variante "lite") y solo para arm64-v8a.
+# [Mornye Absolute Red] Compila y firma el APK ARM64 en GitHub Actions, y
+# compila la versión de Windows x64 (instalador y portable).
+# Sigue los mismos pasos que los jobs de Android y Windows de release.yml (repo
+# oficial); Android sin Discord SDK (variante "lite") y solo para arm64-v8a.
 #
 # Se ejecuta solo al subir cambios a la rama "absolute-red" (así no dispara el CI
 # oficial, que corre sobre "main").
@@ -190,3 +191,90 @@ jobs:
           path: |
             dist/Mornye-Absolute-Red-arm64.apk
             dist/SHA256SUMS.txt
+
+  # [Mornye Absolute Red] Versión de Windows (x64). No necesita secretos: sale
+  # sin firma digital, así que Windows pide confirmación la primera vez.
+  windows:
+    name: Compilar Windows x64
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Activar Rust (versión fijada en el repo)
+        working-directory: rust_backend
+        run: rustup show
+
+      - name: Compilar la librería Rust de escritorio
+        run: ./scripts/build_rust_backend_windows.ps1 -Target x86_64-pc-windows-msvc
+
+      - name: Descargar FFmpeg (LGPL)
+        shell: bash
+        run: bash scripts/fetch_desktop_ffmpeg.sh windows-x64
+
+      - name: Instalar Flutter (versión fijada en .fvmrc)
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: "stable"
+          flutter-version-file: .fvmrc
+          cache: true
+
+      - name: Dependencias y traducciones
+        run: |
+          flutter pub get
+          dart scripts/gen_l10n.dart
+
+      - name: Preparar el parche del framework
+        run: dart scripts/prepare_flutter_sdk.dart
+
+      - name: Compilar la app
+        env:
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
+        run: |
+          $commit = git rev-parse --short=8 HEAD
+          flutter build windows --release --target lib/main.dart --dart-define="GIT_COMMIT=$commit" --dart-define="LASTFM_API_KEY=$env:LASTFM_API_KEY" --dart-define="LASTFM_API_SECRET=$env:LASTFM_API_SECRET"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bundle = 'build\windows\x64\runner\Release'
+          Get-ChildItem -LiteralPath $bundle -Recurse -File -Include '*.pdb','*.lib','*.exp','*.ilk' | Remove-Item -Force -ErrorAction SilentlyContinue
+          ./scripts/check_windows_bundle.ps1 -BundleDir $bundle -Arch x64
+
+      - name: Asegurar Inno Setup (crea el instalador)
+        run: |
+          $found = (Get-Command ISCC.exe -ErrorAction SilentlyContinue) -or
+            (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") -or
+            (Test-Path "$env:ProgramFiles\Inno Setup 6\ISCC.exe")
+          if (-not $found) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'No se pudo instalar Inno Setup' }
+          }
+
+      # Usa el script oficial de empaquetado y renombra los resultados.
+      - name: Crear instalador y portable
+        run: |
+          $match = Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)'
+          $version = 'v' + $match.Matches[0].Groups[1].Value
+          ./scripts/package_windows.ps1 -Version $version -Arch x64
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Move-Item "build\desktop\Mornye-$version-windows-x64-setup.exe" dist\Mornye-Absolute-Red-windows-x64-setup.exe
+          Move-Item "build\desktop\Mornye-$version-windows-x64-portable.zip" dist\Mornye-Absolute-Red-windows-x64-portable.zip
+          # Solo se dan por buenos si los dos archivos existen y no están vacíos.
+          $lines = Get-ChildItem dist -File | Sort-Object Name | ForEach-Object {
+            if ($_.Length -eq 0) { throw "Archivo vacío: $($_.Name)" }
+            '{0}  {1}' -f (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLowerInvariant(), $_.Name
+          }
+          [IO.File]::WriteAllText("$PWD\dist\SHA256SUMS-windows.txt", (($lines -join "`n") + "`n"))
+          Get-Content dist\SHA256SUMS-windows.txt
+
+      - name: Publicar Windows como artefacto
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Mornye-Absolute-Red-windows-x64
+          if-no-files-found: error
+          path: |
+            dist/Mornye-Absolute-Red-windows-x64-setup.exe
+            dist/Mornye-Absolute-Red-windows-x64-portable.zip
+            dist/SHA256SUMS-windows.txt

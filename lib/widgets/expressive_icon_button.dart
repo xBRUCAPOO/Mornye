@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/material_expressive.dart';
+import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/expressive_button_group.dart';
 
@@ -53,16 +54,40 @@ class ExpressiveIconButton extends StatelessWidget {
             ? scheme.outlineVariant
             : scheme.primary,
       );
+      // [Mornye Absolute Red] Botones con fondo o con estado encendido: marco
+      // "aro + brillo" para que se note cuál está seleccionado.
+      final on = selected == true;
+      final framed =
+          context.isAbsoluteRed && !terminal && (backgroundColor != null || on);
+      final frame = WidgetStateProperty.resolveWith<OutlinedBorder>(
+        (states) => TerminalToggleBorder(
+          selected: on && !states.contains(WidgetState.disabled),
+        ),
+      );
+      final lit = WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? scheme.onSurface.withValues(alpha: 0.38)
+            : scheme.primary,
+      );
       return IconButton(
-        icon: icon,
+        icon: framed && on && onPressed != null
+            ? IconTheme.merge(
+                data: const IconThemeData(shadows: terminalIconGlow),
+                child: icon,
+              )
+            : icon,
         iconSize: iconSize,
         tooltip: tooltip,
         onPressed: onPressed,
         isSelected: selected,
         style: ButtonStyle(
           minimumSize: WidgetStatePropertyAll(Size(width ?? size, size)),
-          foregroundColor: terminal ? ring : fill.foregroundColor,
-          backgroundColor: terminal
+          foregroundColor: terminal
+              ? ring
+              : framed && on
+              ? lit
+              : fill.foregroundColor,
+          backgroundColor: terminal || framed
               ? WidgetStatePropertyAll(scheme.surface)
               : fill.backgroundColor,
           side: terminal
@@ -83,6 +108,8 @@ class ExpressiveIconButton extends StatelessWidget {
                     ),
                   ),
                 )
+              : framed
+              ? frame
               : null,
         ),
       );

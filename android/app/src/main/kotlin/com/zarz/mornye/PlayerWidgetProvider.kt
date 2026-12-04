@@ -164,7 +164,15 @@ class PlayerWidgetProvider : AppWidgetProvider() {
                 val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280)
                 val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 150)
                 val views = RemoteViews(context.packageName, layout(width, height))
-                setText(context, views, state)
+                // [Mornye Absolute Red] El texto va dibujado en Quantico y
+                // necesita saber el tema, el tamaño y si hay portada.
+                val prefs = preferences(context)
+                val hasCover = state.optString("artworkKey").isNotEmpty() &&
+                    File(context.filesDir, "player-widget-cover.png").isFile
+                setText(
+                    context, views, state, prefs.getString("theme_$id", "dark"),
+                    prefs.getBoolean("artist_$id", true), width, height, hasCover,
+                )
                 manager.partiallyUpdateAppWidget(id, views)
             }
         }
@@ -181,12 +189,55 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             else -> R.layout.widget_player
         }
 
-        private fun setText(context: Context, views: RemoteViews, state: JSONObject) {
-            views.setTextViewText(R.id.player_widget_title, state.optString("title").ifEmpty { context.getString(R.string.player_widget_name) })
-            views.setTextViewText(
-                R.id.player_widget_artist,
-                if (state.optBoolean("canPlay")) state.optString("artist") else context.getString(R.string.player_widget_empty),
-            )
+        /** [Mornye Absolute Red] "Oscuro" es el estilo terminal. */
+        private fun isAbsoluteRed(theme: String?) = theme == "dark"
+
+        /** Ancho libre para el texto en cada diseño, en dp. */
+        private fun textRoom(width: Int, height: Int): Int = when {
+            isWide(width, height) -> width - 24 - minOf(136, height - 24) - 16
+            isCompact(width, height) -> width - 24 - 52 - 8
+            else -> width - 28
+        }.coerceAtLeast(40)
+
+        private fun setText(
+            context: Context, views: RemoteViews, state: JSONObject, theme: String?,
+            showArtist: Boolean, width: Int, height: Int, hasCover: Boolean,
+            ownedBitmaps: MutableList<Bitmap>? = null,
+        ) {
+            val ar = isAbsoluteRed(theme)
+            val colors = palette(context, theme, seed(state))
+            val compact = isCompact(width, height)
+            // Over a full-bleed cover the text sits on a dark scrim.
+            val overCover = compact && hasCover
+            val titleColor = when {
+                ar -> context.getColor(R.color.arPaper)
+                overCover -> Color.WHITE
+                else -> colors.onContainer
+            }
+            // [Mornye Absolute Red] El artista va en rojo.
+            val artistColor = when {
+                ar -> context.getColor(R.color.arRed)
+                overCover -> 0xd9ffffff.toInt()
+                else -> colors.onContainerVariant
+            }
+            val title = state.optString("title").ifEmpty { context.getString(R.string.player_widget_name) }
+            val artist = if (state.optBoolean("canPlay")) state.optString("artist") else context.getString(R.string.player_widget_empty)
+            // Colores del TextView de respaldo, por si no se pudiera dibujar.
+            views.setTextColor(R.id.player_widget_title, titleColor)
+            views.setTextColor(R.id.player_widget_artist, artistColor)
+            val room = textRoom(width, height)
+            ArWidgetText.show(
+                context, views, R.id.player_widget_title, R.id.player_widget_title_image,
+                title, if (compact) 15f else 18f, titleColor, true, room,
+            )?.let { ownedBitmaps?.add(it) }
+            if (showArtist) {
+                ArWidgetText.show(
+                    context, views, R.id.player_widget_artist, R.id.player_widget_artist_image,
+                    artist, if (compact) 12f else 14f, artistColor, false, room,
+                )?.let { ownedBitmaps?.add(it) }
+            } else {
+                ArWidgetText.hide(views, R.id.player_widget_artist, R.id.player_widget_artist_image)
+            }
         }
 
         fun state(context: Context): JSONObject =
@@ -205,21 +256,28 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             val active = state.optBoolean("canPlay")
             val playing = state.optBoolean("playing")
             val density = context.resources.displayMetrics.density
-            val corner = if (Build.VERSION.SDK_INT >= 31) {
+            // [Mornye Absolute Red] Estilo terminal: esquinas casi rectas.
+            val ar = isAbsoluteRed(theme)
+            val corner = if (ar) {
+                16 * density
+            } else if (Build.VERSION.SDK_INT >= 31) {
                 context.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
             } else 28 * density
             val compact = isCompact(width, height)
             val views = RemoteViews(context.packageName, layout(width, height))
             val colors = palette(context, theme, seed(state))
+            // [Mornye Absolute Red] Fondo y marco rojo del estilo terminal.
+            views.setImageViewResource(
+                R.id.player_widget_background,
+                if (ar) R.drawable.widget_ar_background else R.drawable.widget_shape_container,
+            )
             views.setInt(R.id.player_widget_background, "setColorFilter", colors.container)
-            setText(context, views, state)
-            views.setViewVisibility(R.id.player_widget_artist, if (showArtist) View.VISIBLE else View.GONE)
-            // Over a full-bleed cover the text sits on a dark scrim.
-            val overCover = compact && cover != null
-            views.setTextColor(R.id.player_widget_title, if (overCover) Color.WHITE else colors.onContainer)
-            views.setTextColor(R.id.player_widget_artist, if (overCover) 0xd9ffffff.toInt() else colors.onContainerVariant)
+            views.setViewVisibility(R.id.player_widget_frame, if (ar) View.VISIBLE else View.GONE)
+            setText(context, views, state, theme, showArtist, width, height, cover != null, ownedBitmaps)
             val artBitmap = when {
                 compact -> filledCover(context, cover, width, height, density, corner, colors)
+                ar && cover != null -> terminalCover(context, cover)
+                ar -> terminalPlaceholder(context)
                 cover != null -> roundedCover(cover)
                 else -> placeholder(context, colors)
             }
@@ -232,7 +290,9 @@ class PlayerWidgetProvider : AppWidgetProvider() {
                     "next" -> state.optBoolean("canNext")
                     else -> true
                 }
-                views.setInt(shape, "setColorFilter", fill)
+                // [Mornye Absolute Red] Los botones terminal ya traen sus
+                // colores; un filtro transparente (0) no los altera.
+                views.setInt(shape, "setColorFilter", if (ar) 0 else fill)
                 views.setImageViewResource(icon, iconRes)
                 views.setInt(icon, "setColorFilter", tint)
                 // A widget may set a view's alpha only from Android 12; before
@@ -252,7 +312,21 @@ class PlayerWidgetProvider : AppWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 ))
             }
-            views.setImageViewResource(R.id.player_widget_play_shape, if (playing) R.drawable.widget_shape_squircle else R.drawable.widget_shape_pill)
+            // [Mornye Absolute Red] "Aro + brillo": al sonar suma la barrita.
+            views.setImageViewResource(
+                R.id.player_widget_play_shape,
+                when {
+                    ar && playing -> R.drawable.widget_ar_button_playing
+                    ar -> R.drawable.widget_ar_button_primary
+                    playing -> R.drawable.widget_shape_squircle
+                    else -> R.drawable.widget_shape_pill
+                },
+            )
+            if (!compact) {
+                val side = if (ar) R.drawable.widget_ar_button else R.drawable.widget_shape_circle
+                views.setImageViewResource(R.id.player_widget_previous_shape, side)
+                views.setImageViewResource(R.id.player_widget_next_shape, side)
+            }
             bind(R.id.player_widget_play, R.id.player_widget_play_shape, R.id.player_widget_play_icon,
                 if (playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play, colors.primary, colors.onPrimary, "toggle")
             if (!compact) {
@@ -307,9 +381,11 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             container = context.getColor(R.color.arBlack),
             onContainer = context.getColor(R.color.arPaper),
             onContainerVariant = context.getColor(R.color.arPaperMuted),
-            primary = context.getColor(R.color.arRedContainer),
+            // Aro del botón principal y su icono, en rojo.
+            primary = context.getColor(R.color.arRed),
             onPrimary = context.getColor(R.color.arRed),
-            tonal = context.getColor(R.color.arSurface),
+            // Aro tenue de anterior/siguiente y su icono hueso.
+            tonal = context.getColor(R.color.arRedLine),
             onTonal = context.getColor(R.color.arPaper),
         )
 
@@ -354,6 +430,51 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             })
             if (scaled !== source) scaled.recycle()
             return result
+        }
+
+        /** [Mornye Absolute Red] Portada casi recta con borde rojo. */
+        private fun terminalCover(context: Context, source: Bitmap): Bitmap {
+            val size = minOf(source.width, source.height, 256).coerceAtLeast(1)
+            val scaled = if (source.width == size && source.height == size) {
+                source
+            } else {
+                Bitmap.createScaledBitmap(source, size, size, true)
+            }
+            val result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(result)
+            val radius = size * 0.04f
+            canvas.drawRoundRect(0f, 0f, size.toFloat(), size.toFloat(), radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = BitmapShader(scaled, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+            })
+            terminalBorder(context, canvas, size, radius)
+            if (scaled !== source) scaled.recycle()
+            return result
+        }
+
+        private fun terminalPlaceholder(context: Context): Bitmap {
+            val size = 256
+            val result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(result)
+            val radius = size * 0.04f
+            canvas.drawRoundRect(0f, 0f, size.toFloat(), size.toFloat(), radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = context.getColor(R.color.arSurface)
+            })
+            val icon = context.getDrawable(R.drawable.ic_widget_music)!!.mutate()
+            icon.setTint(context.getColor(R.color.arRed))
+            icon.setBounds(88, 88, 168, 168)
+            icon.draw(canvas)
+            terminalBorder(context, canvas, size, radius)
+            return result
+        }
+
+        private fun terminalBorder(context: Context, canvas: Canvas, size: Int, radius: Float) {
+            val stroke = size * 0.018f
+            val inset = stroke / 2
+            canvas.drawRoundRect(inset, inset, size - inset, size - inset, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = stroke
+                color = context.getColor(R.color.arRed)
+            })
         }
 
         /** The compact widget's cover fills it edge to edge under a bottom scrim. */

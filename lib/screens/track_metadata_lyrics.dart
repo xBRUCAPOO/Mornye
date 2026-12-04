@@ -118,11 +118,16 @@ extension _TrackMetadataLyricsAndSaving on _TrackMetadataScreenState {
                           controller: _lyricsScrollController,
                           child: Text(
                             _lyrics!,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: colorScheme.onSurface,
-                                  height: 1.6,
-                                ),
+                            // [Mornye Absolute Red] Letra de la ficha de la
+                            // canción en Geist Pixel.
+                            style: context.lyricsStyle(
+                              (Theme.of(context).textTheme.bodyMedium ??
+                                      const TextStyle())
+                                  .copyWith(
+                                    color: colorScheme.onSurface,
+                                    height: 1.6,
+                                  ),
+                            ),
                           ),
                         ),
                       ),

@@ -152,15 +152,20 @@ class _PlaybackSeekSliderState extends State<PlaybackSeekSlider> {
       onChanged: enabled ? _preview : null,
       onChangeEnd: enabled ? _commit : null,
     );
-    // [Mornye Absolute Red] Barra de progreso roja por segmentos con cursor
-    // vertical; la lógica de arrastre y salto es la original.
+    // [Mornye Absolute Red] Barra A "bloques": segmentos rojos con cursor hueso
+    // y brillo; la lógica de arrastre y salto es la original.
     if (context.isAbsoluteRed) {
       return SliderTheme(
         data: SliderTheme.of(context).copyWith(
-          trackHeight: 8,
+          // Las barras finas (barra compacta) llevan bloques y cursor menores.
+          trackHeight: widget.hairline ? 3 : 9,
+          activeTrackColor: AbsoluteRedPalette.red,
           inactiveTrackColor: AbsoluteRedPalette.redLineSoft,
+          thumbColor: AbsoluteRedPalette.paper,
           trackShape: const TerminalSliderTrackShape(),
-          thumbShape: const TerminalSliderThumbShape(),
+          thumbShape: TerminalSliderThumbShape(
+            height: widget.hairline ? 9 : 19,
+          ),
         ),
         child: slider,
       );

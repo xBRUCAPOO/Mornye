@@ -1209,6 +1209,10 @@ class LyricsShareCard extends StatelessWidget {
     );
     return LayoutBuilder(
       builder: (context, constraints) {
+        // [Mornye Absolute Red] La tarjeta para compartir cita la letra en
+        // Geist Pixel; se usa igual para medir y para dibujar.
+        TextStyle lyricStyle(LyricsShareLine line, double size) =>
+            context.lyricsStyle(style(line, size));
         final base = DefaultTextStyle.of(context).style;
         final directions = [
           for (final line in lines)
@@ -1222,7 +1226,7 @@ class LyricsShareCard extends StatelessWidget {
             painter
               ..text = TextSpan(
                 text: line.text,
-                style: base.merge(style(line, size)),
+                style: base.merge(lyricStyle(line, size)),
               )
               ..textDirection = directions[i]
               ..layout(maxWidth: width);
@@ -1279,7 +1283,7 @@ class LyricsShareCard extends StatelessWidget {
                             textAlign: textAlign,
                             textDirection:
                                 strongTextDirection(line.text) ?? cardDirection,
-                            style: style(line, fontSize),
+                            style: lyricStyle(line, fontSize),
                           ),
                         ),
                     ],

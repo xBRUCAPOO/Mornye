@@ -2,5 +2,6 @@
 <!-- Bottom sheet surface with Expressive extra-large top corners. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="@color/widgetBackground" />
-    <corners android:topLeftRadius="28dp" android:topRightRadius="28dp" />
+    <!-- [Mornye Absolute Red] Hoja casi recta, como los paneles de la terminal. -->
+    <corners android:topLeftRadius="8dp" android:topRightRadius="8dp" />
 </shape>

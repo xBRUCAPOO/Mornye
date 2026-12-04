@@ -4,10 +4,11 @@
 // Para qué: dar la ambientación sin gastar batería ni afectar la fluidez.
 
 import 'dart:math' as math;
-import 'dart:ui' as ui show Gradient, PointMode, TileMode;
+import 'dart:ui' as ui show BlurStyle, Gradient, MaskFilter, PointMode, TileMode;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/theme/absolute_red_theme.dart';
+import 'package:mornye/theme/app_tokens.dart';
 
 /// Capa de pantalla sobre toda la app. No intercepta toques y se pinta una
 /// sola vez, así que no consume nada mientras se hace scroll.
@@ -433,10 +434,14 @@ class _GridPainter extends CustomPainter {
   bool shouldRepaint(_GridPainter oldDelegate) => false;
 }
 
-/// Barra de progreso por segmentos: llenos en rojo, vacíos tenues.
+/// [Barra A "bloques"] Progreso de reproducción: segmentos rojos sobre una
+/// pista rojo oscuro. Se usa en las barras de avance de la canción.
 class TerminalSliderTrackShape extends SliderTrackShape
     with BaseSliderTrackShape {
   const TerminalSliderTrackShape();
+
+  static const _segment = 4.3;
+  static const _gap = 1.7;
 
   @override
   void paint(
@@ -465,15 +470,13 @@ class TerminalSliderTrackShape extends SliderTrackShape
     final inactive = Paint()
       ..color =
           sliderTheme.inactiveTrackColor ?? AbsoluteRedPalette.redLineSoft;
-    const segment = 4.0;
-    const gap = 2.0;
     final canvas = context.canvas;
     final ltr = textDirection == TextDirection.ltr;
-    for (var x = track.left; x < track.right; x += segment + gap) {
+    for (var x = track.left; x < track.right; x += _segment + _gap) {
       final rect = Rect.fromLTRB(
         x,
         track.top,
-        math.min(x + segment, track.right),
+        math.min(x + _segment, track.right),
         track.bottom,
       );
       final filled = ltr ? x < thumbCenter.dx : x >= thumbCenter.dx;
@@ -482,12 +485,16 @@ class TerminalSliderTrackShape extends SliderTrackShape
   }
 }
 
-/// Cursor vertical en lugar del círculo.
+/// [Barra A] Cursor vertical color hueso con brillo, en lugar del círculo.
 class TerminalSliderThumbShape extends SliderComponentShape {
-  const TerminalSliderThumbShape();
+  const TerminalSliderThumbShape({this.height = 19});
+
+  /// Alto del cursor; las barras finas usan uno más corto.
+  final double height;
 
   @override
-  Size getPreferredSize(bool isEnabled, bool isDiscrete) => const Size(6, 22);
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) =>
+      Size(6, height + 3);
 
   @override
   void paint(
@@ -506,9 +513,248 @@ class TerminalSliderThumbShape extends SliderComponentShape {
   }) {
     // Se agranda apenas mientras se arrastra.
     final grow = activationAnimation.value * 2;
-    context.canvas.drawRect(
-      Rect.fromCenter(center: center, width: 4 + grow, height: 20 + grow * 2),
-      Paint()..color = sliderTheme.thumbColor ?? AbsoluteRedPalette.red,
+    final color = sliderTheme.thumbColor ?? AbsoluteRedPalette.paper;
+    final rect = Rect.fromCenter(
+      center: center,
+      width: 3.3 + grow,
+      height: height + grow * 2,
+    );
+    context.canvas.drawRect(rect.inflate(1), _glow(color));
+    context.canvas.drawRect(rect, Paint()..color = color);
+  }
+}
+
+/// Halo difuso del color dado, para cursores y líneas activas.
+Paint _glow(Color color) => Paint()
+  ..color = color.withValues(alpha: color.a * 0.55)
+  ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 3);
+
+/// [Barra B "regla"] Volumen y ajustes: línea roja fina con brillo y marcas
+/// debajo, como la escala de un instrumento.
+class TerminalRulerTrackShape extends SliderTrackShape
+    with BaseSliderTrackShape {
+  const TerminalRulerTrackShape({this.centered = false});
+
+  /// La parte activa crece desde el centro (ganancia, balance).
+  final bool centered;
+
+  static const _line = 2.3;
+  static const _tickStep = 9.0;
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset offset, {
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required Animation<double> enableAnimation,
+    required TextDirection textDirection,
+    required Offset thumbCenter,
+    Offset? secondaryOffset,
+    bool isDiscrete = false,
+    bool isEnabled = false,
+  }) {
+    final track = getPreferredRect(
+      parentBox: parentBox,
+      offset: offset,
+      sliderTheme: sliderTheme,
+      isEnabled: isEnabled,
+      isDiscrete: isDiscrete,
+    );
+    if (track.width <= 0) return;
+    // Deshabilitada se ve atenuada.
+    final opacity = 0.4 + 0.6 * enableAnimation.value;
+    Color faded(Color color) => color.withValues(alpha: color.a * opacity);
+    final activeColor = faded(
+      sliderTheme.activeTrackColor ?? AbsoluteRedPalette.red,
+    );
+    final inactiveColor = faded(
+      sliderTheme.inactiveTrackColor ?? AbsoluteRedPalette.redLineSoft,
+    );
+    final canvas = context.canvas;
+    final y = track.center.dy;
+    Rect segment(double from, double to) => Rect.fromLTRB(
+      math.min(from, to),
+      y - _line / 2,
+      math.max(from, to),
+      y + _line / 2,
+    );
+    canvas.drawRect(
+      segment(track.left, track.right),
+      Paint()..color = inactiveColor,
+    );
+    final start = centered
+        ? track.center.dx
+        : textDirection == TextDirection.ltr
+        ? track.left
+        : track.right;
+    final active = segment(start, thumbCenter.dx);
+    canvas.drawRect(active, _glow(activeColor));
+    canvas.drawRect(active, Paint()..color = activeColor);
+    // Marcas: una cada 9 dp y una más alta cada cinco.
+    final tick = Paint()..color = faded(AbsoluteRedPalette.redLine);
+    for (var i = 0; track.left + i * _tickStep <= track.right + 0.5; i++) {
+      canvas.drawRect(
+        Rect.fromLTWH(
+          track.left + i * _tickStep - 0.5,
+          y + 6,
+          1,
+          i % 5 == 0 ? 7 : 4,
+        ),
+        tick,
+      );
+    }
+  }
+}
+
+/// [Barra B] Cursor: cuadrado hueco negro con aro rojo, brillo y punto central.
+class TerminalRulerThumbShape extends SliderComponentShape {
+  const TerminalRulerThumbShape();
+
+  @override
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) => const Size(14, 14);
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset center, {
+    required Animation<double> activationAnimation,
+    required Animation<double> enableAnimation,
+    required bool isDiscrete,
+    required TextPainter labelPainter,
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required TextDirection textDirection,
+    required double value,
+    required double textScaleFactor,
+    required Size sizeWithOverflow,
+  }) {
+    final side = 11 + activationAnimation.value * 3;
+    final opacity = 0.4 + 0.6 * enableAnimation.value;
+    final base = sliderTheme.thumbColor ?? AbsoluteRedPalette.red;
+    final color = base.withValues(alpha: base.a * opacity);
+    final rect = Rect.fromCenter(center: center, width: side, height: side);
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..color = color;
+    final canvas = context.canvas;
+    canvas.drawRect(
+      rect,
+      _glow(color)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4,
+    );
+    canvas.drawRect(rect, Paint()..color = AbsoluteRedPalette.black);
+    canvas.drawRect(rect, ring);
+    canvas.drawRect(
+      Rect.fromCenter(center: center, width: 3, height: 3),
+      Paint()..color = color,
     );
   }
 }
+
+/// Brillo rojo del icono de un botón encendido.
+const terminalIconGlow = <Shadow>[
+  Shadow(color: AbsoluteRedPalette.red, blurRadius: 8),
+];
+
+/// Marco "aro + brillo" de los botones con estado (aleatorio, repetir,
+/// letras...). Apagado: borde rojo oscuro. Encendido: aro rojo, brillo y una
+/// barrita bajo el icono, para que la selección se note de un vistazo.
+class TerminalToggleBorder extends OutlinedBorder {
+  const TerminalToggleBorder({
+    required this.selected,
+    this.bar = true,
+    super.side,
+  });
+
+  final bool selected;
+
+  /// Barrita bajo el icono; las filas de canciones no la llevan.
+  final bool bar;
+
+  @override
+  OutlinedBorder copyWith({BorderSide? side}) => TerminalToggleBorder(
+    selected: selected,
+    bar: bar,
+    side: side ?? this.side,
+  );
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  RRect _outline(Rect rect) => RRect.fromRectAndRadius(
+    rect,
+    const Radius.circular(AbsoluteRedThemes.radius),
+  );
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      Path()..addRRect(_outline(rect));
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      Path()..addRRect(_outline(rect));
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    final outline = _outline(rect);
+    Paint stroke(Color color, double width) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..color = color;
+    if (!selected) {
+      canvas.drawRRect(
+        outline.deflate(0.5),
+        stroke(AbsoluteRedPalette.redLineSoft, 1),
+      );
+      return;
+    }
+    // El brillo va hacia adentro porque el botón recorta lo que sobresale.
+    canvas.save();
+    canvas.clipRRect(outline);
+    canvas.drawRRect(
+      outline.deflate(1),
+      _glow(AbsoluteRedPalette.red)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6,
+    );
+    canvas.restore();
+    canvas.drawRRect(outline.deflate(1), stroke(AbsoluteRedPalette.red, 2));
+    if (!bar) return;
+    canvas.drawRect(
+      Rect.fromCenter(
+        center: Offset(rect.center.dx, rect.bottom - 6.5),
+        width: math.min(16, rect.width * 0.4),
+        height: 2.5,
+      ),
+      Paint()..color = AbsoluteRedPalette.red,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is TerminalToggleBorder &&
+      other.selected == selected &&
+      other.bar == bar &&
+      other.side == side;
+
+  @override
+  int get hashCode => Object.hash(selected, bar, side);
+}
+
+/// Etiquetas ("Descargado", "M4A 160kbps"): fondo negro con borde rojo; las de
+/// alta calidad llevan borde rojo vivo y fondo rojo oscuro.
+BoxDecoration terminalBadgeDecoration(
+  BuildContext context, {
+  bool highlight = false,
+}) => BoxDecoration(
+  color: highlight
+      ? AbsoluteRedPalette.redContainer
+      : AbsoluteRedPalette.black,
+  border: Border.all(
+    color: highlight ? AbsoluteRedPalette.red : AbsoluteRedPalette.redLine,
+  ),
+  borderRadius: context.tokens.borderRadiusBadge,
+);

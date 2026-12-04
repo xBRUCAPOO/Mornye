@@ -51,6 +51,7 @@ import 'package:mornye/services/music_player_service.dart';
 import 'package:mornye/services/playback_notification.dart';
 import 'package:mornye/services/player_widget_service.dart';
 import 'package:mornye/screens/now_playing_screen.dart';
+import 'package:mornye/utils/absolute_red_preset.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/local_library_scan_prefs.dart';
@@ -161,6 +162,13 @@ void main() {
         yield LicenseEntryWithLineBreaks(const [
           'Cutive Mono',
         ], await rootBundle.loadString('assets/fonts/CutiveMono-LICENSE.txt'));
+        // [Mornye Absolute Red] Licencias de las fuentes de lectura y de letra.
+        yield LicenseEntryWithLineBreaks(const [
+          'Quantico',
+        ], await rootBundle.loadString('assets/fonts/Quantico-LICENSE.txt'));
+        yield LicenseEntryWithLineBreaks(const [
+          'Geist Pixel',
+        ], await rootBundle.loadString('assets/fonts/GeistPixel-LICENSE.txt'));
         yield LicenseEntryWithLineBreaks(const [
           'libsmb2',
         ], await rootBundle.loadString('assets/licenses/libsmb2.txt'));
@@ -690,6 +698,15 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
       _initializeDeferredProviders();
       installAppPodcastChapters(ref);
       _stationMovesSub = watchStationMoves(ref);
+      // [Mornye Absolute Red] Aplica una sola vez los valores por defecto de
+      // terminal (historial en lista, etiquetas detalladas, formato en álbumes).
+      unawaited(
+        applyAbsoluteRedPreset(ref.read(settingsProvider.notifier)).catchError((
+          Object error,
+        ) {
+          _log.w('Absolute Red preset not applied: $error');
+        }),
+      );
     });
   }
 

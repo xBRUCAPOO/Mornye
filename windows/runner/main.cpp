@@ -18,11 +18,15 @@ constexpr wchar_t kSingleInstanceMutex[] = L"Local\\com.zarz.mornye.instance";
 // taskbar groups the window with its pinned shortcut.
 constexpr wchar_t kAppUserModelId[] = L"com.zarz.mornye";
 
+// [Mornye Absolute Red] Titulo de la ventana. Se usa al crearla y al buscar la
+// instancia ya abierta, asi que ambos lugares deben coincidir.
+constexpr wchar_t kWindowTitle[] = L"Mornye Absolute Red";
+
 void ForwardAudioToInstance() {
   HWND window = nullptr;
   // A second file-manager launch can arrive before the first window exists.
   for (int attempt = 0; attempt < 50 && window == nullptr; ++attempt) {
-    window = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Mornye");
+    window = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", kWindowTitle);
     if (window == nullptr) ::Sleep(100);
   }
   if (window == nullptr) return;
@@ -115,7 +119,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 800);
-  if (!window.Create(L"Mornye", origin, size)) {
+  if (!window.Create(kWindowTitle, origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

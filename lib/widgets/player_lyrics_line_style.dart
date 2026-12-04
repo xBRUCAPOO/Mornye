@@ -4,8 +4,8 @@ Iterable<(String, TextStyle, List<LyricWord>, bool)> _lyricSupplements(
   BuildContext context,
   LyricLine line,
 ) sync* {
-  // [Mornye Absolute Red] Traducción y romanización en la fuente de lectura
-  // (Inter), no en la monoespaciada.
+  // [Mornye Absolute Red] Traducción y romanización: parten del estilo de
+  // lectura y se dibujan en Geist Pixel igual que la letra principal.
   final textTheme = Theme.of(context).textTheme;
   final base =
       (context.isAbsoluteRed ? textTheme.titleSmall : textTheme.bodyMedium) ??
@@ -17,7 +17,7 @@ Iterable<(String, TextStyle, List<LyricWord>, bool)> _lyricSupplements(
     if (text == null || text.trim().isEmpty) continue;
     yield (
       text,
-      base.copyWith(
+      context.lyricsStyle(base).copyWith(
         fontSize:
             (context.isMornye
                 ? (translation ? 18.0 : 22.0)
@@ -36,10 +36,14 @@ Iterable<(String, TextStyle, List<LyricWord>, bool)> _lyricSupplements(
   }
 }
 
-// [Mornye Absolute Red] La letra usa Inter (legibilidad); Orbitron queda para
-// títulos.
-TextStyle _primaryLyricStyle(BuildContext context, {bool background = false}) =>
-    DefaultTextStyle.of(context).style.merge(
+// [Mornye Absolute Red] La letra usa Geist Pixel "Square" (lyricsStyle).
+// Este estilo lo comparten el reproductor, el barrido palabra por palabra, las
+// medidas de línea y las vistas de escritorio.
+TextStyle _primaryLyricStyle(
+  BuildContext context, {
+  bool background = false,
+}) => context.lyricsStyle(
+  DefaultTextStyle.of(context).style.merge(
       ((context.isAbsoluteRed
                   ? Theme.of(context).textTheme.titleMedium
                   : Theme.of(context).textTheme.headlineSmall) ??
@@ -53,7 +57,8 @@ TextStyle _primaryLyricStyle(BuildContext context, {bool background = false}) =>
             height: context.tokens.lyricsLineHeight,
             fontWeight: FontWeight.bold,
           ),
-    );
+  ),
+);
 
 TextAlign _lyricTextAlign(BuildContext context, LyricLine line) {
   final voice = line.voice;

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_tokens.dart';
+import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 
 class AudioQualityBadge extends StatelessWidget {
   final String label;
@@ -16,16 +18,21 @@ class AudioQualityBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-      decoration: BoxDecoration(
-        color: colorScheme.primaryContainer,
-        borderRadius: context.tokens.borderRadiusBadge,
-      ),
+      // [Mornye Absolute Red] Etiqueta con borde rojo.
+      decoration: context.isAbsoluteRed
+          ? terminalBadgeDecoration(context)
+          : BoxDecoration(
+              color: colorScheme.primaryContainer,
+              borderRadius: context.tokens.borderRadiusBadge,
+            ),
       child: Text(
         label,
         style: TextStyle(
           fontSize: context.tokens.badgeFontSize,
           fontWeight: FontWeight.w600,
-          color: colorScheme.onPrimaryContainer,
+          color: context.isAbsoluteRed
+              ? colorScheme.primary
+              : colorScheme.onPrimaryContainer,
           height: 1.3,
         ),
       ),

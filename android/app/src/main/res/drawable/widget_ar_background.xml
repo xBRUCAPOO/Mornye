@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [Mornye Absolute Red] Fondo casi recto del widget. Es máscara: el proveedor lo tiñe de negro. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/arIconMask" />
+    <corners android:radius="16dp" />
+</shape>

@@ -3,6 +3,8 @@
     <locale android:name="en" />
     <locale android:name="ko" />
     <locale android:name="fr" />
+    <!-- [Absolute Red] Permite elegir español latinoamericano desde los ajustes de Android -->
+    <locale android:name="es" />
     <locale android:name="es-ES" />
     <locale android:name="de" />
     <locale android:name="uk" />

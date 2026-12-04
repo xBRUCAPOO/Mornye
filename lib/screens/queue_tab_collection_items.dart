@@ -360,7 +360,12 @@ extension _QueueTabCollectionItemWidgets on _QueueTabState {
       maxLines: 1,
       softWrap: false,
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-        color: isHighlightedQuality
+        // [Mornye Absolute Red] Calidad en rojo; la alta en color hueso.
+        color: context.isAbsoluteRed
+            ? isHighlightedQuality
+                  ? colorScheme.onPrimaryContainer
+                  : colorScheme.primary
+            : isHighlightedQuality
             ? listStyle
                   ? colorScheme.onPrimaryContainer
                   : colorScheme.onPrimary
@@ -371,14 +376,16 @@ extension _QueueTabCollectionItemWidgets on _QueueTabState {
     );
     return Container(
       padding: tokens.badgePadding,
-      decoration: BoxDecoration(
-        color: isHighlightedQuality
-            ? listStyle
-                  ? colorScheme.primaryContainer
-                  : colorScheme.primary
-            : colorScheme.surfaceContainerHighest,
-        borderRadius: tokens.borderRadiusBadge,
-      ),
+      decoration: context.isAbsoluteRed
+          ? terminalBadgeDecoration(context, highlight: isHighlightedQuality)
+          : BoxDecoration(
+              color: isHighlightedQuality
+                  ? listStyle
+                        ? colorScheme.primaryContainer
+                        : colorScheme.primary
+                  : colorScheme.surfaceContainerHighest,
+              borderRadius: tokens.borderRadiusBadge,
+            ),
       child: !listStyle && isDetailed
           ? FittedBox(
               fit: BoxFit.scaleDown,

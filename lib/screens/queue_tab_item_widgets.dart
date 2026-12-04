@@ -1314,14 +1314,19 @@ extension _QueueTabItemWidgets on _QueueTabState {
               children: [
                 Container(
                   padding: context.tokens.badgePadding,
-                  decoration: BoxDecoration(
-                    color: sourceColor,
-                    borderRadius: context.tokens.borderRadiusBadge,
-                  ),
+                  // [Mornye Absolute Red] Etiqueta con borde y texto rojos.
+                  decoration: context.isAbsoluteRed
+                      ? terminalBadgeDecoration(context)
+                      : BoxDecoration(
+                          color: sourceColor,
+                          borderRadius: context.tokens.borderRadiusBadge,
+                        ),
                   child: Text(
                     sourceLabel,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: sourceTextColor,
+                      color: context.isAbsoluteRed
+                          ? colorScheme.primary
+                          : sourceTextColor,
                       fontSize: context.tokens.badgeFontSize,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1700,6 +1705,21 @@ class _LibraryPlaybackButton extends ConsumerWidget {
                     ? colorScheme.primary
                     : colorScheme.onSurfaceVariant,
               ),
+      );
+    }
+
+    // [Mornye Absolute Red] Botón negro con borde rojo; en la canción actual,
+    // aro con brillo y barrita.
+    if (context.isAbsoluteRed) {
+      return AppIconButton(
+        onPressed: onPressed,
+        tooltip: tooltip,
+        icon: Icon(icon, color: colorScheme.primary),
+        style: IconButton.styleFrom(
+          minimumSize: Size.square(context.tokens.minTouchTarget),
+          backgroundColor: colorScheme.surface,
+          shape: TerminalToggleBorder(selected: playback.isCurrent),
+        ),
       );
     }
 

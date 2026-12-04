@@ -212,6 +212,9 @@ flutter:
     - assets/brand/absolute_red/logo.png
     - assets/fonts/Orbitron-LICENSE.txt
     - assets/fonts/CutiveMono-LICENSE.txt
+    # [Mornye Absolute Red] Licencias OFL de Quantico y Geist Pixel.
+    - assets/fonts/Quantico-LICENSE.txt
+    - assets/fonts/GeistPixel-LICENSE.txt
     - assets/licenses/usb.txt
     - assets/licenses/oboe.txt
     - assets/licenses/wavpack.txt
@@ -238,3 +241,19 @@ flutter:
     - family: Cutive Mono
       fonts:
         - asset: assets/fonts/CutiveMono-Regular.ttf
+    # [Mornye Absolute Red] Quantico (fonts.google.com): canciones, fechas y
+    # hojas de información. Reemplaza a Inter en la interfaz.
+    - family: Quantico
+      fonts:
+        - asset: assets/fonts/Quantico-Regular.ttf
+        - asset: assets/fonts/Quantico-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Quantico-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Quantico-BoldItalic.ttf
+          weight: 700
+          style: italic
+    # [Mornye Absolute Red] Geist Pixel (fonts.google.com): letras de canciones.
+    - family: Geist Pixel
+      fonts:
+        - asset: assets/fonts/GeistPixel-Variable.ttf

@@ -5,6 +5,7 @@ import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/services/cast_output.dart';
 import 'package:mornye/services/local_network_access.dart';
 import 'package:mornye/services/music_player_service.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/logger.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
@@ -224,6 +225,8 @@ class _AudioOutputButtonState extends State<AudioOutputButton> {
         width: widget.width,
         foregroundColor: widget.color,
         backgroundColor: background,
+        // [Mornye Absolute Red] Encendido (aro rojo) mientras se transmite.
+        selected: context.isAbsoluteRed && _output.connected ? true : null,
         icon: icon,
         onPressed: _showPicker,
       );

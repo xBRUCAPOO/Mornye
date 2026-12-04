@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:mornye/theme/absolute_red_theme.dart';
+import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/material_expressive.dart';
 import 'package:mornye/widgets/app_icon.dart';
@@ -226,7 +227,8 @@ double settingsHorizontalInset(BuildContext context, double maxWidth) {
 /// [Mornye Absolute Red] Borde fino rojo de las filas agrupadas; sin el tema
 /// no hay borde, como en el original.
 BorderSide connectedRowSide(BuildContext context) => context.isAbsoluteRed
-    ? const BorderSide(color: AbsoluteRedPalette.redLineSoft)
+    // Borde rojo bien visible en las filas (ajustes y "Audio info").
+    ? const BorderSide(color: AbsoluteRedPalette.redLine)
     : BorderSide.none;
 
 /// Corners of one row in an expressive connected list: the card radius at the
@@ -1004,9 +1006,11 @@ class SettingsChoiceChip extends StatelessWidget {
     final unselectedColor = context.isMornye
         ? Colors.transparent
         : colorScheme.surfaceContainerHigh;
+    // [Mornye Absolute Red] Opción elegida: aro rojo, brillo y texto rojo.
+    final terminal = context.isAbsoluteRed;
     final foreground = !enabled
         ? colorScheme.onSurface.withValues(alpha: 0.38)
-        : context.isMornye && isSelected
+        : (context.isMornye || terminal) && isSelected
         ? colorScheme.primary
         : isSelected
         ? colorScheme.onPrimaryContainer
@@ -1051,14 +1055,19 @@ class SettingsChoiceChip extends StatelessWidget {
     }
 
     final chip = Material(
-      color: !isSelected
+      color: terminal
+          ? colorScheme.surface
+          : !isSelected
           ? unselectedColor
           : !enabled
           ? colorScheme.onSurface.withValues(alpha: 0.12)
           : context.isMornye
           ? colorScheme.surfaceContainerHighest
           : colorScheme.primaryContainer,
-      borderRadius: borderRadius,
+      shape: terminal
+          ? TerminalToggleBorder(selected: isSelected && enabled)
+          : null,
+      borderRadius: terminal ? null : borderRadius,
       child: Semantics(
         button: true,
         enabled: enabled,

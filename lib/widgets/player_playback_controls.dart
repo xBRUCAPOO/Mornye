@@ -9,7 +9,9 @@ import 'package:mornye/models/settings.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/services/link/link_source_names.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_motion.dart';
+import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/material_expressive.dart';
 import 'package:mornye/theme/mornye_theme.dart';
@@ -854,7 +856,12 @@ class _PlaybackModeSegment extends ConsumerWidget {
       ref,
       mode,
     );
-    final shape = RoundedRectangleBorder(borderRadius: borderRadius);
+    // [Mornye Absolute Red] Aleatorio y repetir: marco "aro + brillo" en lugar
+    // del relleno, que casi no se distinguía encendido de apagado.
+    final terminal = context.isAbsoluteRed;
+    final ShapeBorder shape = terminal
+        ? TerminalToggleBorder(selected: selected)
+        : RoundedRectangleBorder(borderRadius: borderRadius);
     final motion = AppMotion.effectsFast(
       context,
       AppMotionSpec(
@@ -877,11 +884,13 @@ class _PlaybackModeSegment extends ConsumerWidget {
           duration: motion.duration,
           curve: motion.curve,
           builder: (context, fill, _) => Material(
-            color: Color.lerp(
-              colorScheme.surfaceContainerHigh,
-              colorScheme.primaryContainer,
-              fill,
-            ),
+            color: terminal
+                ? colorScheme.surface
+                : Color.lerp(
+                    colorScheme.surfaceContainerHigh,
+                    colorScheme.primaryContainer,
+                    fill,
+                  ),
             shape: shape,
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -891,9 +900,12 @@ class _PlaybackModeSegment extends ConsumerWidget {
                 child: AppIcon(
                   icon,
                   size: 24,
+                  shadows: terminal && selected ? terminalIconGlow : null,
                   color: Color.lerp(
                     colorScheme.onSurfaceVariant,
-                    colorScheme.onPrimaryContainer,
+                    terminal
+                        ? colorScheme.primary
+                        : colorScheme.onPrimaryContainer,
                     fill,
                   ),
                 ),

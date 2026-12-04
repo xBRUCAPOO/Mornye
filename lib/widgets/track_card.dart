@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/providers/music_player_provider.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/theme/player_artwork_theme.dart';
+import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 import 'package:mornye/widgets/animation_utils.dart';
 import 'package:mornye/widgets/app_content_card.dart';
 import 'package:mornye/widgets/desktop/context_menu.dart';
@@ -255,9 +257,18 @@ class TrackCard extends StatelessWidget {
     // Material selection and the current track use solid roles. A selected
     // current row keeps the selection fill and shows its state through the
     // shape, the glyph and the title weight.
+    // [Mornye Absolute Red] La canción que suena (y la seleccionada) queda
+    // cuadrada, con aro rojo y brillo, en vez de una píldora rellena.
+    final terminal = context.isAbsoluteRed;
+    final ringed = terminal && (current || isSelected);
     final Color cardColor;
     final Color? contentColor;
-    if (isSelected) {
+    if (ringed) {
+      cardColor = isSelected
+          ? colorScheme.primaryContainer
+          : colorScheme.surface;
+      contentColor = null;
+    } else if (isSelected) {
       cardColor = material
           ? colorScheme.secondaryContainer
           : colorScheme.primaryContainer.withValues(alpha: 0.3);
@@ -331,7 +342,10 @@ class TrackCard extends StatelessWidget {
             from: RoundedRectangleBorder(
               borderRadius: tokens.borderRadiusThumb,
             ),
-            to: const CircleBorder(),
+            // Absolute Red: la carátula actual sigue cuadrada.
+            to: terminal
+                ? RoundedRectangleBorder(borderRadius: tokens.borderRadiusThumb)
+                : const CircleBorder(),
           )
         : leading;
 
@@ -342,7 +356,9 @@ class TrackCard extends StatelessWidget {
       margin: cardMargin,
       color: cardColor,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: borderRadius),
+      shape: ringed
+          ? const TerminalToggleBorder(selected: true, bar: false)
+          : RoundedRectangleBorder(borderRadius: borderRadius),
       onTap: onTap,
       onLongPress: onLongPress,
       child: Stack(
@@ -395,7 +411,8 @@ class TrackCard extends StatelessWidget {
                                     : FontWeight.w500,
                                 // The accent as status: Mornye's only sign
                                 // of the current track.
-                                color: isCurrent && !material
+                                // Absolute Red: el título actual en rojo.
+                                color: isCurrent && (!material || terminal)
                                     ? colorScheme.primary
                                     : contentColor,
                               ),
@@ -431,7 +448,10 @@ class TrackCard extends StatelessWidget {
                 ),
                 if (current) ...[
                   SizedBox(width: tokens.gapSm),
-                  NowPlayingIndicator(playing: isPlaying, color: contentColor),
+                  NowPlayingIndicator(
+                    playing: isPlaying,
+                    color: terminal ? colorScheme.primary : contentColor,
+                  ),
                 ],
                 if (trailing != null && !isSelectionMode) ...[
                   SizedBox(width: tokens.gapSm),
@@ -468,7 +488,13 @@ class TrackCard extends StatelessWidget {
           child: morph(
             card,
             from: RoundedRectangleBorder(borderRadius: borderRadius),
-            to: const StadiumBorder(),
+            to: terminal
+                ? const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(AbsoluteRedThemes.radius),
+                    ),
+                  )
+                : const StadiumBorder(),
             inset: cardMargin.resolve(textDirection),
           ),
         ),
@@ -731,6 +757,8 @@ class TrackGridPlayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
+    // [Mornye Absolute Red] Cuadrado negro con aro rojo, no círculo relleno.
+    final terminal = context.isAbsoluteRed;
 
     return IconButton(
       tooltip: tooltip,
@@ -745,14 +773,22 @@ class TrackGridPlayButton extends StatelessWidget {
         width: compact ? compactDiameter : visualDiameter,
         height: compact ? compactDiameter : visualDiameter,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: colorScheme.primary,
-          shape: BoxShape.circle,
-        ),
+        decoration: terminal
+            ? BoxDecoration(
+                color: colorScheme.surface,
+                border: Border.all(color: colorScheme.primary, width: 1.5),
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(AbsoluteRedThemes.radius),
+                ),
+              )
+            : BoxDecoration(
+                color: colorScheme.primary,
+                shape: BoxShape.circle,
+              ),
         child: Icon(
           icon,
           size: compact ? 16 : 18,
-          color: colorScheme.onPrimary,
+          color: terminal ? colorScheme.primary : colorScheme.onPrimary,
         ),
       ),
     );

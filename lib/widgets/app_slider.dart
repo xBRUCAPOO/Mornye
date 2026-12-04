@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/material_expressive.dart';
 import 'package:mornye/theme/mornye_theme.dart';
+import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 import 'package:mornye/widgets/mornye_slider.dart';
 import 'package:mornye/widgets/settings_form.dart';
 
@@ -89,6 +91,29 @@ class AppSlider extends StatelessWidget {
         onChanged: onChanged,
         onChangeEnd: onChangeEnd,
       );
+    }
+    // [Mornye Absolute Red] Volumen y ajustes usan la barra B "regla", que
+    // define el tema (sliderTheme). Las centradas crecen desde el medio.
+    if (context.isAbsoluteRed) {
+      Widget slider = Slider(
+        value: value,
+        min: min,
+        max: max,
+        divisions: divisions,
+        label: label,
+        semanticFormatterCallback: semanticFormatterCallback,
+        onChanged: onChanged,
+        onChangeEnd: onChangeEnd,
+      );
+      if (centered) {
+        slider = SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackShape: const TerminalRulerTrackShape(centered: true),
+          ),
+          child: slider,
+        );
+      }
+      return vertical ? RotatedBox(quarterTurns: 3, child: slider) : slider;
     }
     if (!materialExpressiveEnabled(context)) {
       final slider = Slider(

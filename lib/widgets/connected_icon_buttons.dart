@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_motion.dart';
+import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 
 /// Icon buttons joined into one Material 3 Expressive connected button
 /// group: filled segments split by a hairline gap, round outer ends and
@@ -151,13 +153,19 @@ class _ConnectedSegmentButtonState extends State<ConnectedSegmentButton> {
       start: segment.first ? round : inner,
       end: segment.last ? round : inner,
     ).resolve(Directionality.of(context));
-    final background = !enabled
+    // [Mornye Absolute Red] Segmentos con marco "aro + brillo" al elegirlos.
+    final terminal = context.isAbsoluteRed;
+    final background = terminal
+        ? scheme.surface
+        : !enabled
         ? scheme.onSurface.withValues(alpha: 0.12)
         : selected
         ? scheme.secondaryContainer
         : scheme.surfaceContainerHigh;
     final foreground = !enabled
         ? scheme.onSurface.withValues(alpha: 0.38)
+        : terminal && selected
+        ? scheme.primary
         : widget.color ??
               (selected
                   ? scheme.onSecondaryContainer
@@ -177,9 +185,11 @@ class _ConnectedSegmentButtonState extends State<ConnectedSegmentButton> {
             duration: motion.duration,
             curve: motion.curve,
             builder: (context, radius, child) {
-              final shape = RoundedRectangleBorder(
-                borderRadius: radius ?? BorderRadius.zero,
-              );
+              final ShapeBorder shape = terminal
+                  ? TerminalToggleBorder(selected: selected && enabled)
+                  : RoundedRectangleBorder(
+                      borderRadius: radius ?? BorderRadius.zero,
+                    );
               // Ink paints under a Material's children, so the fill is the
               // Material's own color.
               return Material(
@@ -206,7 +216,13 @@ class _ConnectedSegmentButtonState extends State<ConnectedSegmentButton> {
         height: segment.height,
         child: Center(
           child: IconTheme.merge(
-            data: IconThemeData(color: foreground, size: widget.iconSize ?? 24),
+            data: IconThemeData(
+              color: foreground,
+              size: widget.iconSize ?? 24,
+              shadows: terminal && selected && enabled
+                  ? terminalIconGlow
+                  : null,
+            ),
             child: icon,
           ),
         ),

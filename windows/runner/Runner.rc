@@ -90,7 +90,9 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "zarz" "\0"
-            VALUE "FileDescription", "Mornye" "\0"
+            // [Mornye Absolute Red] Nombre visible en el Administrador de
+            // tareas. ProductName queda igual para no mover la carpeta de datos.
+            VALUE "FileDescription", "Mornye Absolute Red" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "com.zarz.mornye" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 zarz. All rights reserved." "\0"

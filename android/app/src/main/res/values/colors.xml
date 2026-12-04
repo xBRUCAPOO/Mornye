@@ -7,6 +7,9 @@
     <color name="arPaperMuted">#9A968D</color>
     <color name="arSurface">#171414</color>
     <color name="arRedContainer">#3A1717</color>
+    <!-- [Mornye Absolute Red] Aros de los botones y halo del botón activo de los widgets. -->
+    <color name="arRedLine">#7A2A2A</color>
+    <color name="arRedGlow">#40E01B1B</color>
     <color name="arIconMask">#FFFFFF</color>
 
     <color name="ic_launcher_background">#0A0A0A</color>

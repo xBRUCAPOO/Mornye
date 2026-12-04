@@ -8,7 +8,8 @@ const appLanguageChoices = [
   ('ar', 'العربية', Icons.language),
   ('id', 'Bahasa Indonesia', Icons.language),
   ('de', 'Deutsch', Icons.language),
-  ('es', 'Español', Icons.language),
+  // [Absolute Red] Nombre explícito para distinguirlo de la variante de España.
+  ('es', 'Español (Latinoamérica)', Icons.language),
   ('es_ES', 'Español (España)', Icons.language),
   ('fr', 'Français', Icons.language),
   ('hi', 'हिन्दी', Icons.language),

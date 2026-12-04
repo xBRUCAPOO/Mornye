@@ -13,6 +13,7 @@ import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/song_lyrics_offset_provider.dart';
 import 'package:mornye/providers/theme_provider.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/lyrics_parser.dart';
@@ -373,9 +374,12 @@ class _LyricPreviewLineState extends ConsumerState<_LyricPreviewLine> {
     final textColor = mornye
         ? colorScheme.onSurface.withValues(alpha: 0.88)
         : colorScheme.onSurfaceVariant;
-    final style = Theme.of(context).textTheme.bodyLarge!.copyWith(
-      fontWeight: FontWeight.w500,
-      color: textColor,
+    // [Mornye Absolute Red] La línea de letra bajo la portada usa Geist Pixel.
+    final style = context.lyricsStyle(
+      Theme.of(context).textTheme.bodyLarge!.copyWith(
+        fontWeight: FontWeight.w500,
+        color: textColor,
+      ),
     );
     final translated = line?.translation?.trim() ?? '';
     // A shown translation is the line, with its own word timing if it has

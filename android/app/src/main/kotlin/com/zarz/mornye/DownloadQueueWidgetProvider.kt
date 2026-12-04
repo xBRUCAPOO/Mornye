@@ -153,51 +153,62 @@ class DownloadQueueWidgetProvider : AppWidgetProvider() {
                 )
                 val determinate = percent in 0..100
 
-                if (running) {
-                    val subtitle = prefs.getString(KEY_SUBTITLE, "").orEmpty()
-                    views.setTextViewText(
-                        R.id.widget_title,
-                        prefs.getString(KEY_TITLE, "").orEmpty()
-                            .ifEmpty { context.getString(R.string.download_widget_downloading) }
-                    )
-                    views.setTextViewText(R.id.widget_subtitle, subtitle)
-                    views.setViewVisibility(
-                        R.id.widget_subtitle,
-                        if (subtitle.isEmpty()) View.GONE else View.VISIBLE,
-                    )
-                } else {
-                    views.setTextViewText(
-                        R.id.widget_title,
-                        context.getString(if (large) R.string.download_widget_idle_title else R.string.download_widget_name),
-                    )
-                    views.setTextViewText(R.id.widget_subtitle, context.getString(R.string.download_widget_idle))
-                    views.setViewVisibility(R.id.widget_subtitle, View.VISIBLE)
+                // [Mornye Absolute Red] Todos los textos van en Quantico (ver
+                // ArWidgetText); las imágenes se liberan tras actualizar.
+                val texts = mutableListOf<Bitmap>()
+                val showQueue = queued > 1 && (large || width >= 260)
+                val room = if (large) width - 32 else width - 96 - (if (showQueue) 72 else 0)
+                val primary = color(context, R.color.widgetTextPrimary)
+                val secondary = color(context, R.color.widgetTextSecondary)
+                val onChip = color(context, R.color.widgetOnAccentContainer)
+                fun line(textId: Int, imageId: Int, text: String, sp: Float, tint: Int, bold: Boolean, max: Int) {
+                    if (text.isEmpty()) {
+                        ArWidgetText.hide(views, textId, imageId)
+                    } else {
+                        ArWidgetText.show(context, views, textId, imageId, text, sp, tint, bold, max)?.let { texts.add(it) }
+                    }
                 }
+
+                val title = if (running) {
+                    prefs.getString(KEY_TITLE, "").orEmpty()
+                        .ifEmpty { context.getString(R.string.download_widget_downloading) }
+                } else {
+                    context.getString(if (large) R.string.download_widget_idle_title else R.string.download_widget_name)
+                }
+                val subtitle = if (running) {
+                    prefs.getString(KEY_SUBTITLE, "").orEmpty()
+                } else {
+                    context.getString(R.string.download_widget_idle)
+                }
+                line(R.id.widget_title, R.id.widget_title_image, title, if (large) 18f else 16f, primary, true, room)
+                line(R.id.widget_subtitle, R.id.widget_subtitle_image, subtitle, 13f, secondary, false, room)
                 views.setImageViewResource(
                     R.id.widget_icon,
                     if (running) R.drawable.ic_widget_download else R.drawable.ic_widget_done,
                 )
-                views.setTextViewText(
-                    R.id.widget_percent,
-                    context.getString(R.string.download_widget_percent, percent.coerceAtLeast(0)),
+                val percentText = if (determinate && (!large || height >= 220)) {
+                    context.getString(R.string.download_widget_percent, percent.coerceAtLeast(0))
+                } else ""
+                line(
+                    R.id.widget_percent, R.id.widget_percent_image, percentText,
+                    if (large) 44f else 15f,
+                    if (large) color(context, R.color.widgetAccent) else onChip,
+                    true, if (large) room else 48,
                 )
-                views.setViewVisibility(
-                    R.id.widget_percent,
-                    if (determinate && (!large || height >= 220)) View.VISIBLE else View.GONE,
-                )
-                views.setTextViewText(R.id.widget_queue, context.getString(R.string.download_widget_queue, queued))
-                views.setViewVisibility(
-                    R.id.widget_queue,
-                    if (queued > 1 && (large || width >= 260)) View.VISIBLE else View.GONE,
+                line(
+                    R.id.widget_queue, R.id.widget_queue_image,
+                    if (showQueue) context.getString(R.string.download_widget_queue, queued) else "",
+                    13f, if (large) secondary else onChip, false, 90,
                 )
 
                 var bitmap: Bitmap? = null
                 if (large) {
-                    views.setTextViewText(
-                        R.id.widget_status,
+                    line(
+                        R.id.widget_status, R.id.widget_status_image,
                         context.getString(
                             if (running) R.string.download_widget_status_active else R.string.download_widget_status_idle
                         ),
+                        13f, onChip, false, room - 60,
                     )
                     views.setViewVisibility(R.id.widget_wave, if (running) View.VISIBLE else View.GONE)
                     if (running) {
@@ -216,6 +227,7 @@ class DownloadQueueWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.widget_root, launch)
                 manager.updateAppWidget(id, views)
                 bitmap?.recycle()
+                texts.forEach { it.recycle() }
             }
         }
 
@@ -274,8 +286,9 @@ class DownloadQueueWidgetProvider : AppWidgetProvider() {
             val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
             val c = size / 2f
+            // [Mornye Absolute Red] Disco negro: el rojo queda para el progreso.
             canvas.drawCircle(c, c, c, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = color(context, R.color.widgetAccentContainer)
+                color = color(context, R.color.arBlack)
             })
             val stroke = 3.5f * density
             val radius = c - 6 * density

@@ -18,13 +18,15 @@ namespace {
 
 constexpr const wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 
-/// Registry key for app theme preference.
-///
-/// A value of 0 indicates apps should use dark mode. A non-zero or missing
-/// value indicates apps should use light mode.
-constexpr const wchar_t kGetPreferredBrightnessRegKey[] =
-  L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
-constexpr const wchar_t kGetPreferredBrightnessRegValue[] = L"AppsUseLightTheme";
+// [Mornye Absolute Red] Colores de la barra de titulo (Windows 11; en Windows
+// 10 solo queda oscura). Para cambiar la paleta, editar estas constantes.
+constexpr COLORREF kArTitleBackground = RGB(0x0A, 0x0A, 0x0A);  // negro
+constexpr COLORREF kArTitleText = RGB(0xDC, 0xD8, 0xCC);        // hueso
+constexpr COLORREF kArWindowBorder = RGB(0x7A, 0x2A, 0x2A);     // rojo
+// Atributos de DWM (valores de Windows 11).
+constexpr DWORD kDwmBorderColor = 34;
+constexpr DWORD kDwmCaptionColor = 35;
+constexpr DWORD kDwmTextColor = 36;
 
 // The number of Win32Window objects that currently exist.
 static int g_active_window_count = 0;
@@ -272,16 +274,16 @@ void Win32Window::OnDestroy() {
 }
 
 void Win32Window::UpdateTheme(HWND const window) {
-  DWORD light_mode;
-  DWORD light_mode_size = sizeof(light_mode);
-  LSTATUS result = RegGetValue(HKEY_CURRENT_USER, kGetPreferredBrightnessRegKey,
-                               kGetPreferredBrightnessRegValue,
-                               RRF_RT_REG_DWORD, nullptr, &light_mode,
-                               &light_mode_size);
-
-  if (result == ERROR_SUCCESS) {
-    BOOL enable_dark_mode = light_mode == 0;
-    DwmSetWindowAttribute(window, DWMWA_USE_IMMERSIVE_DARK_MODE,
-                          &enable_dark_mode, sizeof(enable_dark_mode));
-  }
+  // [Mornye Absolute Red] La app es siempre oscura: la barra de titulo no sigue
+  // el tema de Windows y toma el negro, hueso y rojo de la terminal. Si el
+  // sistema no admite un atributo, la llamada simplemente no hace nada.
+  BOOL enable_dark_mode = TRUE;
+  DwmSetWindowAttribute(window, DWMWA_USE_IMMERSIVE_DARK_MODE,
+                        &enable_dark_mode, sizeof(enable_dark_mode));
+  DwmSetWindowAttribute(window, kDwmCaptionColor, &kArTitleBackground,
+                        sizeof(kArTitleBackground));
+  DwmSetWindowAttribute(window, kDwmTextColor, &kArTitleText,
+                        sizeof(kArTitleText));
+  DwmSetWindowAttribute(window, kDwmBorderColor, &kArWindowBorder,
+                        sizeof(kArWindowBorder));
 }

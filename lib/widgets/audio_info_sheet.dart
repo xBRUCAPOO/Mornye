@@ -16,6 +16,7 @@ import 'package:mornye/services/playback_deck.dart';
 import 'package:mornye/services/music_player_service.dart';
 import 'package:mornye/services/platform_bridge.dart';
 import 'package:mornye/services/playback_equalizer.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/int_utils.dart';
@@ -405,12 +406,19 @@ class _FactRow extends StatelessWidget {
     final colors = theme.colorScheme;
     final tokens = context.tokens;
     final mornye = context.isMornye;
+    // [Mornye Absolute Red] Nombre del dato en rojo y mayúsculas (Quantico);
+    // el valor en color hueso para que se lea de un vistazo.
+    final terminal = context.isAbsoluteRed;
     // Mornye rows line up with the section header, as in iOS inset lists.
     final inset = mornye ? 16.0 : tokens.rowPaddingH;
     final valueStyle =
         (mornye ? theme.textTheme.bodyLarge : theme.textTheme.bodyMedium)
             ?.copyWith(
-              color: fact.emphasis ? colors.primary : colors.onSurfaceVariant,
+              color: fact.emphasis
+                  ? colors.primary
+                  : terminal
+                  ? colors.onSurface
+                  : colors.onSurfaceVariant,
               fontWeight: fact.emphasis ? FontWeight.w600 : null,
             );
     return MergeSemantics(
@@ -434,8 +442,15 @@ class _FactRow extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            fact.label,
-                            style: theme.textTheme.bodyLarge,
+                            terminal ? fact.label.toUpperCase() : fact.label,
+                            semanticsLabel: terminal ? fact.label : null,
+                            style: terminal
+                                ? theme.textTheme.bodyLarge?.copyWith(
+                                    color: colors.primary,
+                                    fontSize: 13,
+                                    letterSpacing: 0.8,
+                                  )
+                                : theme.textTheme.bodyLarge,
                           ),
                         ),
                         SizedBox(width: tokens.gapMd),

@@ -6,6 +6,7 @@ import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/providers/lyrics_translation_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/song_lyrics_offset_provider.dart';
+import 'package:mornye/theme/absolute_red_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/lyrics_parser.dart';
 import 'package:mornye/utils/playback_seek_preview.dart';
@@ -246,9 +247,12 @@ class PlayerLyricsSection extends ConsumerWidget {
     (bool, bool) visibility,
     ParsedLyrics lyrics,
   ) {
-    final style = Theme.of(context).textTheme.titleMedium?.copyWith(
-      height: 1.6,
-      color: colorScheme.onSurface,
+    // [Mornye Absolute Red] Letra sin tiempos: también en Geist Pixel.
+    final style = context.lyricsStyle(
+      (Theme.of(context).textTheme.titleMedium ?? const TextStyle()).copyWith(
+        height: 1.6,
+        color: colorScheme.onSurface,
+      ),
     );
     String? shown(String? value, bool visible) =>
         visible && value?.trim().isNotEmpty == true ? value!.trim() : null;
@@ -300,9 +304,12 @@ class PlayerLyricsSection extends ConsumerWidget {
         ),
       );
     }
-    final supplementStyle = Theme.of(context).textTheme.bodyLarge?.copyWith(
-      height: 1.4,
-      color: colorScheme.onSurfaceVariant,
+    // [Mornye Absolute Red] Traducción/romanización con la misma fuente.
+    final supplementStyle = context.lyricsStyle(
+      (Theme.of(context).textTheme.bodyLarge ?? const TextStyle()).copyWith(
+        height: 1.4,
+        color: colorScheme.onSurfaceVariant,
+      ),
     );
     return SliverList.builder(
       itemCount: lyrics.lines.length,

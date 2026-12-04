@@ -11,6 +11,7 @@ import 'package:mornye/providers/custom_font_provider.dart';
 import 'package:mornye/providers/theme_provider.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/app_tokens.dart';
+import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 
 /// Colores del sistema (basados en /terminal de xB-IOs).
 /// El negro predomina, el rojo es el único acento y el hueso es para leer.
@@ -52,10 +53,15 @@ abstract final class AbsoluteRedPalette {
 abstract final class AbsoluteRedFonts {
   static const display = 'Orbitron'; // títulos, cifras, botones
   static const mono = 'Cutive Mono'; // etiquetas y metadatos
-  static const reading = 'Inter'; // canciones y letras (legibilidad)
+  // Canciones, fechas, hojas de información y demás textos de lectura.
+  static const reading = 'Quantico';
+  static const lyrics = 'Geist Pixel'; // letras de las canciones
 
-  /// Cubre cirílico y griego, que Orbitron y Cutive Mono no traen.
-  static const fallback = <String>[reading];
+  /// Eje ELSH de Geist Pixel: el valor 1 es la variante "Square".
+  static const lyricsVariations = <FontVariation>[FontVariation('ELSH', 1)];
+
+  /// Inter cubre cirílico y griego, que las otras fuentes no traen.
+  static const fallback = <String>[reading, 'Inter'];
 }
 
 /// Marca el árbol de widgets que usa Absolute Red. Los componentes originales
@@ -63,7 +69,11 @@ abstract final class AbsoluteRedFonts {
 /// y el comportamiento original quedan intactos.
 @immutable
 class AbsoluteRedTheme extends ThemeExtension<AbsoluteRedTheme> {
-  const AbsoluteRedTheme();
+  const AbsoluteRedTheme({this.customFont = false});
+
+  /// El usuario eligió su propia fuente o la del sistema: se respeta también
+  /// en las letras.
+  final bool customFont;
 
   @override
   AbsoluteRedTheme copyWith() => this;
@@ -78,6 +88,21 @@ const absoluteRedLogoAsset = 'assets/brand/absolute_red/logo.png';
 extension AbsoluteRedContext on BuildContext {
   bool get isAbsoluteRed =>
       Theme.of(this).extension<AbsoluteRedTheme>() != null;
+
+  /// Estilo de las letras de canciones: Geist Pixel "Square" sobre [style].
+  /// Sin el tema, o con una fuente elegida por el usuario, no cambia nada.
+  TextStyle lyricsStyle(TextStyle style) {
+    final theme = Theme.of(this).extension<AbsoluteRedTheme>();
+    if (theme == null || theme.customFont) return style;
+    return style.copyWith(
+      fontFamily: AbsoluteRedFonts.lyrics,
+      fontFamilyFallback: AbsoluteRedFonts.fallback,
+      fontVariations: AbsoluteRedFonts.lyricsVariations,
+      // Geist Pixel trae un solo grosor; así no se "engorda" artificialmente.
+      fontWeight: FontWeight.w400,
+      letterSpacing: 0,
+    );
+  }
 
   /// Nombre visible: el de Absolute Red o, sin el tema, el [original].
   String brandName(String original) =>
@@ -156,8 +181,8 @@ abstract final class AbsoluteRedThemes {
         surfaceTint: AbsoluteRedPalette.transparent,
       );
 
-  /// Orbitron para jerarquía, Cutive Mono para datos, Inter (o la fuente que
-  /// el usuario haya elegido) para nombres de canciones.
+  /// Orbitron para jerarquía, Cutive Mono para datos, Quantico (o la fuente
+  /// que el usuario haya elegido) para canciones y textos de lectura.
   static TextTheme _textTheme(TextTheme base, String? reading, bool custom) {
     TextStyle? display(TextStyle? style, {double spacing = 0.8}) =>
         style?.copyWith(
@@ -174,8 +199,12 @@ abstract final class AbsoluteRedThemes {
             fontFamilyFallback: AbsoluteRedFonts.fallback,
             letterSpacing: spacing,
           );
-    TextStyle? read(TextStyle? style) =>
-        style?.copyWith(fontFamily: reading, letterSpacing: 0);
+    TextStyle? read(TextStyle? style) => style?.copyWith(
+      fontFamily: reading,
+      // Respaldo para alfabetos que Quantico no trae.
+      fontFamilyFallback: custom ? null : AbsoluteRedFonts.fallback,
+      letterSpacing: 0,
+    );
 
     return base.copyWith(
       displayLarge: display(base.displayLarge),
@@ -269,7 +298,10 @@ abstract final class AbsoluteRedThemes {
       textTheme: text,
       primaryTextTheme: text,
       iconTheme: const IconThemeData(color: AbsoluteRedPalette.paper),
-      extensions: <ThemeExtension<dynamic>>[tokens, const AbsoluteRedTheme()],
+      extensions: <ThemeExtension<dynamic>>[
+        tokens,
+        AbsoluteRedTheme(customFont: custom),
+      ],
       appBarTheme: base.appBarTheme.copyWith(
         backgroundColor: AbsoluteRedPalette.black,
         foregroundColor: AbsoluteRedPalette.paper,
@@ -407,11 +439,24 @@ abstract final class AbsoluteRedThemes {
         linearTrackColor: AbsoluteRedPalette.redLineSoft,
         circularTrackColor: AbsoluteRedPalette.redLineSoft,
       ),
+      // [Mornye Absolute Red] Barra B "regla" para todos los deslizadores; el
+      // progreso de la canción la reemplaza por la barra A "bloques".
       sliderTheme: base.sliderTheme.copyWith(
         activeTrackColor: AbsoluteRedPalette.red,
         inactiveTrackColor: AbsoluteRedPalette.redLineSoft,
         thumbColor: AbsoluteRedPalette.red,
         overlayColor: AbsoluteRedPalette.redWash,
+        trackHeight: 4,
+        trackShape: const TerminalRulerTrackShape(),
+        thumbShape: const TerminalRulerThumbShape(),
+        tickMarkShape: SliderTickMarkShape.noTickMark,
+        valueIndicatorColor: AbsoluteRedPalette.surface3,
+        valueIndicatorTextStyle: const TextStyle(
+          color: AbsoluteRedPalette.paper,
+          fontFamily: AbsoluteRedFonts.mono,
+          fontFamilyFallback: AbsoluteRedFonts.fallback,
+          fontSize: 12,
+        ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
@@ -436,12 +481,59 @@ abstract final class AbsoluteRedThemes {
           ),
         ),
       ),
+      // [Mornye Absolute Red] Chip elegido: aro rojo vivo de 1,8 dp y texto
+      // rojo; sin elegir, borde apagado y texto gris.
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: AbsoluteRedPalette.black,
         selectedColor: AbsoluteRedPalette.redContainer,
-        side: lineDim,
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? const BorderSide(color: AbsoluteRedPalette.red, width: 1.8)
+              : lineSoft,
+        ),
         shape: shape,
         checkmarkColor: AbsoluteRedPalette.red,
+        labelStyle: monoLabel.copyWith(
+          fontSize: 13,
+          color: WidgetStateColor.resolveWith(
+            (states) => selected(
+              states,
+              AbsoluteRedPalette.red,
+              AbsoluteRedPalette.paper,
+            ),
+          ),
+        ),
+      ),
+      // [Mornye Absolute Red] Selector por segmentos: el elegido en rojo.
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => selected(
+              states,
+              AbsoluteRedPalette.redContainer,
+              AbsoluteRedPalette.black,
+            ),
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => selected(
+              states,
+              AbsoluteRedPalette.red,
+              AbsoluteRedPalette.paperMuted,
+            ),
+          ),
+          side: const WidgetStatePropertyAll(lineDim),
+          shape: WidgetStatePropertyAll(shape),
+        ),
+      ),
+      // [Mornye Absolute Red] Botones de icono que quedan marcados: aro rojo.
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          side: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? const BorderSide(color: AbsoluteRedPalette.red, width: 1.5)
+                : null,
+          ),
+        ),
       ),
       popupMenuTheme: base.popupMenuTheme.copyWith(
         color: AbsoluteRedPalette.surface1,

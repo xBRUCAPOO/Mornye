@@ -2,7 +2,8 @@
 
 Versión modificada y **no oficial** de [Mornye](https://github.com/mornyeapp/Mornye) 5.5.0 (+181),
 con la identidad visual de xB-IOs Terminal: negro dominante, rojo `#E01B1B`, texto hueso,
-Orbitron, Cutive Mono e Inter, y el logo xB rojo como icono.
+Orbitron, Cutive Mono y Quantico (letras de canciones en Geist Pixel), y el logo xB rojo como
+icono. Se compila para Android (ARM64) y Windows (x64).
 
 Base exacta del código: commit `4907776908cbcc88063a94336c9ebc0bf5d05a0a`.
 
@@ -18,6 +19,11 @@ Base exacta del código: commit `4907776908cbcc88063a94336c9ebc0bf5d05a0a`.
   Usa la misma sincronización palabra por palabra de Mornye.
 - Secuencia de arranque breve (se salta tocando la pantalla), líneas de barrido, grano y viñeta.
 - Icono, icono de notificación, pantalla de arranque nativa y widgets en negro y rojo.
+- Barras deslizables propias: **bloques** para el progreso de la canción y **regla** para volumen,
+  ajustes y ecualizador.
+- Botones seleccionados con aro rojo, brillo y barrita; historial, etiquetas y "Audio info" en rojo.
+- Traducción completa a **Español (Latinoamérica)**: se elige en Ajustes → Idioma.
+- Windows: nombre, icono, barra de título oscura e instalador en español.
 
 No se tocaron: backend Rust, bases de datos, descargas, proveedores de letras, extensiones,
 permisos de Android ni el identificador `com.zarz.mornye`. No se agregaron dependencias.
@@ -28,6 +34,9 @@ permisos de Android ni el identificador `com.zarz.mornye`. No se agregaron depen
   La app oficial puede forzar la actualización y eso te dejaría bloqueado en esta versión.
 - En el widget del reproductor, el estilo "Oscuro" ahora es el terminal y es el predeterminado.
   "Portada" y "Claro" siguen como antes.
+- Una sola vez (al instalar o actualizar) la app pone: historial **en lista**, etiquetas de
+  calidad **con bits y kbps** y **formato visible** en las canciones de un álbum. Después podés
+  cambiarlos en Ajustes y no se vuelven a pisar.
 
 ---
 
@@ -50,7 +59,8 @@ Todavía no hagas `push`: primero cargá la firma (2.2 y 2.3).
 
 ### 2.2 Crear tu clave de firma (una sola vez)
 
-Necesitás un JDK instalado (`keytool` viene incluido; Android Studio también lo trae).
+Necesitás un JDK, que trae `keytool`. Si no lo tenés, en Windows instalalo desde PowerShell con
+`winget install EclipseAdoptium.Temurin.25.JDK` y después abrí una ventana nueva.
 
 ```bash
 keytool -genkeypair -v -keystore mornye-ar.jks -alias mornye-ar -keyalg RSA -keysize 4096 -validity 10000
@@ -59,7 +69,7 @@ keytool -genkeypair -v -keystore mornye-ar.jks -alias mornye-ar -keyalg RSA -key
 Pasá el archivo a base64 (PowerShell, copia el resultado al portapapeles):
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("mornye-ar.jks")) | Set-Clipboard
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\mornye-ar.jks")) | Set-Clipboard
 ```
 
 > **Guardá `mornye-ar.jks` y su contraseña en un lugar seguro y fuera del repositorio.**
@@ -93,6 +103,8 @@ El workflow **Mornye Absolute Red** arranca solo. Puede tardar bastante la prime
 - Job **Compilar APK ARM64**: si queda en verde, al pie de la ejecución aparece el artefacto
   `Mornye-Absolute-Red-arm64`. Es un `.zip` que contiene `Mornye-Absolute-Red-arm64.apk`
   y `SHA256SUMS.txt`.
+- Job **Compilar Windows x64**: artefacto `Mornye-Absolute-Red-windows-x64`, con el instalador
+  (`...-setup.exe`), la versión portable (`...-portable.zip`) y `SHA256SUMS-windows.txt`.
 - Job **Analizar y testear**: si queda en rojo, no des la versión por buena. Copiá el registro
   del error para corregirlo.
 
@@ -125,6 +137,22 @@ la restauración podría no ser compatible: no borres la copia ni el APK origina
 
 ---
 
+### Actualizar una Absolute Red ya instalada
+
+Si ya tenés una versión anterior de Absolute Red firmada con la misma clave, instalá el APK nuevo
+encima: no hay que desinstalar y se conservan los datos.
+
+### Instalar en Windows 10/11 (64 bits)
+
+- **Instalador:** abrí `Mornye-Absolute-Red-windows-x64-setup.exe`. Como no tiene firma digital,
+  Windows puede mostrar "Windows protegió su PC": **Más información → Ejecutar de todas formas**.
+  Se instala solo para tu usuario, sin permisos de administrador.
+- **Portable:** descomprimí el `.zip` en una carpeta y abrí `mornye.exe`.
+- Si ya tenías el Mornye oficial en la PC, el instalador lo **reemplaza** y usa los mismos datos.
+  Hacé antes una copia de seguridad desde la app.
+
+---
+
 ## 4. Lista de prueba en el teléfono
 
 - [ ] Arranque, navegación entre pestañas y botón atrás.
@@ -143,7 +171,8 @@ la restauración podría no ser compatible: no borres la copia ni el APK origina
 
 ## 5. Límites de esta compilación
 
-- Es la variante **lite**: sin estado en Discord (requiere el Discord SDK).
+- En Android es la variante **lite**: sin estado en Discord (requiere el Discord SDK).
+- La versión de Windows es solo x64 y sale sin firma digital.
 - Last.fm necesita tus propias claves de API.
 - El buscador de actualizaciones apunta a los lanzamientos **oficiales** de Mornye. Esos APK
   tienen otra firma y no se instalan sobre esta versión.
@@ -158,7 +187,8 @@ la restauración podría no ser compatible: no borres la copia ni el APK origina
 - Si **compartís el APK** con otras personas: publicá también el código modificado (por ejemplo,
   tu fork con la rama `absolute-red`), mantené los avisos y las licencias, y aclará que es una
   versión no oficial.
-- Orbitron y Cutive Mono: SIL Open Font License 1.1 (`assets/fonts/*-LICENSE.txt`).
+- Orbitron, Cutive Mono, Quantico y Geist Pixel: SIL Open Font License 1.1
+  (`assets/fonts/*-LICENSE.txt`).
 - El logo xB es de BRUCA.
 
 Esto es una orientación, no asesoramiento legal.

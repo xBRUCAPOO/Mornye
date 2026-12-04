@@ -33,7 +33,9 @@
   #define OutputBaseName "Mornye-setup"
 #endif
 
-#define AppName "Mornye"
+; [Mornye Absolute Red] Nombre visible del instalador y los accesos directos.
+; Se conserva el AppId: reemplaza al Mornye oficial y usa los mismos datos.
+#define AppName "Mornye Absolute Red"
 #define AppExe "mornye.exe"
 #define AppUserModelId "com.zarz.mornye"
 #define AppUrl "https://github.com/mornyeapp/Mornye"
@@ -52,7 +54,8 @@ AppVerName={#AppName} {#AppVersion}
 AppPublisher=zarzet
 AppPublisherURL={#AppUrl}
 AppSupportURL={#AppUrl}/issues
-AppUpdatesURL=https://github.com/mornyeapp/Mornye-Desktop/releases
+; [Mornye Absolute Red] Sin enlace de actualizaciones: llevaría a la versión
+; oficial y pisaría esta.
 VersionInfoVersion={#NumericVersion}
 VersionInfoProductName={#AppName}
 VersionInfoDescription={#AppName} Setup
@@ -72,6 +75,7 @@ SetupIconFile=..\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 WizardStyle=modern
+ShowLanguageDialog=auto
 Compression=lzma2/ultra64
 LZMAUseSeparateProcess=yes
 SolidCompression=yes
@@ -80,6 +84,8 @@ OutputBaseFilename={#OutputBaseName}
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
+; [Mornye Absolute Red] El instalador sale en español si Windows está en español.
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -88,6 +94,10 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; Remove files of the previous version so stale plugins and assets do not
 ; linger next to the new ones.
 Type: filesandordirs; Name: "{app}\data"
+; [Mornye Absolute Red] Quita los accesos directos del Mornye oficial para que
+; no queden dos iconos del mismo programa.
+Type: files; Name: "{autoprograms}\Mornye.lnk"
+Type: files; Name: "{autodesktop}\Mornye.lnk"
 
 [Files]
 Source: "{#BundleDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,*.lib,*.exp,*.ilk"; Flags: ignoreversion recursesubdirs createallsubdirs
