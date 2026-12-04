@@ -23,7 +23,13 @@ Future<ProviderContainer> _pumpPage(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
-    overrides: [initialSettingsProvider.overrideWithValue(const AppSettings())],
+        // [Mornye Absolute Red] Aquí la búsqueda de actualizaciones viene apagada y
+    // oculta "Update Channel"; el test la enciende para poder revisar esa fila.
+    overrides: [
+      initialSettingsProvider.overrideWithValue(
+        const AppSettings(checkForUpdates: true),
+      ),
+    ],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
