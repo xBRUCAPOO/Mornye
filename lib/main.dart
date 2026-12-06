@@ -26,6 +26,9 @@ import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/runtime_profile_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/theme_provider.dart';
+// [Mornye Absolute Red] Tema elegido (xB / Mely / Personalizado).
+import 'package:mornye/providers/ar_theme_provider.dart';
+import 'package:mornye/theme/ar_theme_settings.dart';
 import 'package:mornye/services/notification_service.dart';
 import 'package:mornye/services/platform_bridge.dart';
 import 'package:mornye/services/share_intent_service.dart';
@@ -169,6 +172,25 @@ void main() {
         yield LicenseEntryWithLineBreaks(const [
           'Geist Pixel',
         ], await rootBundle.loadString('assets/fonts/GeistPixel-LICENSE.txt'));
+        // [Mornye Absolute Red] Licencias de las fuentes de Mely y Personalizado.
+        yield LicenseEntryWithLineBreaks(const [
+          'Bilbo Swash Caps',
+        ], await rootBundle.loadString('assets/fonts/BilboSwashCaps-LICENSE.txt'));
+        yield LicenseEntryWithLineBreaks(const [
+          'Nothing You Could Do',
+        ], await rootBundle.loadString('assets/fonts/NothingYouCouldDo-LICENSE.txt'));
+        yield LicenseEntryWithLineBreaks(const [
+          'Playwrite ID',
+        ], await rootBundle.loadString('assets/fonts/PlaywriteID-LICENSE.txt'));
+        yield LicenseEntryWithLineBreaks(const [
+          'Dosis',
+        ], await rootBundle.loadString('assets/fonts/Dosis-LICENSE.txt'));
+        yield LicenseEntryWithLineBreaks(const [
+          'Space Grotesk',
+        ], await rootBundle.loadString('assets/fonts/SpaceGrotesk-LICENSE.txt'));
+        yield LicenseEntryWithLineBreaks(const [
+          'Alexandria',
+        ], await rootBundle.loadString('assets/fonts/Alexandria-LICENSE.txt'));
         yield LicenseEntryWithLineBreaks(const [
           'libsmb2',
         ], await rootBundle.loadString('assets/licenses/libsmb2.txt'));
@@ -282,6 +304,9 @@ void main() {
               initialSafValidation,
             ),
             initialThemeSettingsProvider.overrideWithValue(bootstrapTheme),
+            // [Mornye Absolute Red] El tema elegido se carga antes de abrir la
+            // app para que el primer cuadro ya tenga los colores finales.
+            initialArThemeProvider.overrideWithValue(loadArThemeSettings(prefs)),
             initialDynamicColorsProvider.overrideWithValue(dynamicColors),
             // While the paired desktop plays in the phone's place, the
             // player screens show and drive it; on the desktop, the phone

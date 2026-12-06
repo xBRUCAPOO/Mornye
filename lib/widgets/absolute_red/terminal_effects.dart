@@ -185,17 +185,20 @@ class _BootFrame extends StatelessWidget {
         : (ready ? 'STATUS: ONLINE' : 'STATUS: BOOTING');
     // Entra rápido y se desvanece en el último 15 %.
     final opacity = t < 0.85 ? 1.0 : ((1 - t) / 0.15).clamp(0.0, 1.0);
-    const mono = TextStyle(
+    // [Mely / Personalizado] La animación de arranque toma los colores del
+    // tema elegido (en xB son los de siempre).
+    final colors = context.arColors;
+    final mono = TextStyle(
       fontFamily: AbsoluteRedFonts.mono,
       fontSize: 12,
       letterSpacing: 2,
-      color: AbsoluteRedPalette.paperMuted,
+      color: colors.textMuted,
       decoration: TextDecoration.none,
     );
     return Opacity(
       opacity: opacity,
       child: ColoredBox(
-        color: AbsoluteRedPalette.black,
+        color: colors.background,
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -203,12 +206,12 @@ class _BootFrame extends StatelessWidget {
               Image.asset(
                 absoluteRedLogoAsset,
                 width: 132,
-                color: AbsoluteRedPalette.red,
+                color: colors.accentText,
                 colorBlendMode: BlendMode.srcIn,
                 opacity: AlwaysStoppedAnimation((t * 3).clamp(0.0, 1.0)),
               ),
               const SizedBox(height: 28),
-              const Text(
+              Text(
                 'MORNYE // ABSOLUTE RED',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -216,7 +219,7 @@ class _BootFrame extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 2.4,
-                  color: AbsoluteRedPalette.red,
+                  color: colors.accentText,
                   decoration: TextDecoration.none,
                 ),
               ),
@@ -225,7 +228,11 @@ class _BootFrame extends StatelessWidget {
                 width: 200,
                 height: 6,
                 child: CustomPaint(
-                  painter: _BootBarPainter((t / 0.65).clamp(0.0, 1.0)),
+                  painter: _BootBarPainter(
+                    (t / 0.65).clamp(0.0, 1.0),
+                    on: colors.accentText,
+                    off: colors.lineSoft,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -240,21 +247,25 @@ class _BootFrame extends StatelessWidget {
 
 /// Barra de carga por bloques.
 class _BootBarPainter extends CustomPainter {
-  const _BootBarPainter(this.progress);
+  const _BootBarPainter(this.progress, {required this.on, required this.off});
 
   final double progress;
+
+  /// Colores de los bloques encendidos y apagados (los del tema).
+  final Color on;
+  final Color off;
 
   @override
   void paint(Canvas canvas, Size size) {
     const blocks = 24;
     final step = size.width / blocks;
     final filled = (progress * blocks).round();
-    final on = Paint()..color = AbsoluteRedPalette.red;
-    final off = Paint()..color = AbsoluteRedPalette.redLineSoft;
+    final onPaint = Paint()..color = on;
+    final offPaint = Paint()..color = off;
     for (var i = 0; i < blocks; i++) {
       canvas.drawRect(
         Rect.fromLTWH(i * step, 0, step - 2, size.height),
-        i < filled ? on : off,
+        i < filled ? onPaint : offPaint,
       );
     }
   }

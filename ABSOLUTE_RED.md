@@ -11,7 +11,8 @@ Base exacta del código: commit `4907776908cbcc88063a94336c9ebc0bf5d05a0a`.
 
 ## 1. Qué cambia (solo lo visual)
 
-- Tema único oscuro "terminal". Las opciones de estilo, color y tema quedan ocultas en Apariencia.
+- **Tres temas** en Ajustes → Apariencia (reemplazan al selector Claro/Oscuro/Sistema; todos son
+  oscuros): **xB** (la terminal negra y roja), **Mely** y **Personalizado**. Ver la sección 1.1.
 - Botones, listas, ajustes, cabeceras, menú inferior y mini reproductor rediseñados.
 - Reproductor completo: portada enmarcada con esquinas rojas, glitch al cambiar de tema,
   barra de progreso roja propia y fondo con cuadrícula.
@@ -37,6 +38,31 @@ permisos de Android ni el identificador `com.zarz.mornye`. No se agregaron depen
 - Una sola vez (al instalar o actualizar) la app pone: historial **en lista**, etiquetas de
   calidad **con bits y kbps** y **formato visible** en las canciones de un álbum. Después podés
   cambiarlos en Ajustes y no se vuelven a pisar.
+
+### 1.1 Los temas
+
+| | xB | Mely | Personalizado |
+|---|---|---|---|
+| Fondo | negro `#0A0A0A` | azul muy oscuro, casi negro | negro con un velo del color elegido |
+| Color principal | rojo `#E01B1B` | azul `#020181` | el que elijas en el selector |
+| Estilo | terminal (aros, brillo, bloques) | componentes originales de Mornye, ambiente calmado | componentes originales de Mornye |
+| Títulos | Orbitron | Bilbo Swash Caps | Dosis |
+| Texto | Quantico / Cutive Mono | Nothing You Could Do | Space Grotesk |
+| Letras | Geist Pixel | Playwrite ID | Alexandria |
+
+- El `#020181` sobre un fondo casi negro casi no se lee como **texto**, por eso Mely lo usa para
+  rellenos (botones, selección, indicadores) y una versión más clara del mismo azul para texto,
+  íconos y barras activas.
+- **Opciones de cada tema** (Apariencia → Opciones del tema; se guardan por tema y hay un botón
+  para restablecerlas): botones cuadrados, animaciones suaves, modo ligero, efectos de pantalla,
+  animación de arranque, títulos en mayúsculas, tipografías del tema, tipografía del tema en las
+  letras y fondo negro puro.
+- **Modo ligero**: sin ondas ni transiciones, sin efectos de pantalla ni animación de arranque.
+  Pensado para teléfonos lentos.
+- Si elegís una fuente propia o la del sistema (Apariencia), esa fuente manda sobre las del tema.
+- El tema elegido y sus opciones se guardan aparte y **no** entran en la copia de seguridad de la app.
+- El icono de la app, el de notificaciones, la pantalla de arranque nativa y los widgets del
+  escritorio son recursos nativos de Android y **siguen en rojo** con cualquier tema.
 
 ---
 
@@ -166,6 +192,9 @@ encima: no hay que desinstalar y se conservan los datos.
 - [ ] Ecualizador y ajustes.
 - [ ] Widgets en el escritorio.
 - [ ] Texto grande del sistema y pantalla horizontal.
+- [ ] Apariencia: cambiar entre xB, Mely y Personalizado; mover el selector de color; activar y
+      desactivar cada opción; "Restablecer opciones de este tema".
+- [ ] Mely y Personalizado: letras de canciones, reproductor completo, menús y diálogos legibles.
 
 ---
 
@@ -187,7 +216,8 @@ encima: no hay que desinstalar y se conservan los datos.
 - Si **compartís el APK** con otras personas: publicá también el código modificado (por ejemplo,
   tu fork con la rama `absolute-red`), mantené los avisos y las licencias, y aclará que es una
   versión no oficial.
-- Orbitron, Cutive Mono, Quantico y Geist Pixel: SIL Open Font License 1.1
+- Orbitron, Cutive Mono, Quantico, Geist Pixel, Bilbo Swash Caps, Nothing You Could Do,
+  Playwrite ID, Dosis, Space Grotesk y Alexandria: SIL Open Font License 1.1
   (`assets/fonts/*-LICENSE.txt`).
 - El logo xB es de BRUCA.
 

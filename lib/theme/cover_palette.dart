@@ -621,7 +621,7 @@ class _CoverPaletteBuilderState extends State<CoverPaletteBuilder> {
     final neutral = !context.isMornye;
     // [Mornye Absolute Red] Las cabeceras de álbum y artista usan la paleta de
     // la app en lugar de los colores extraídos de la imagen.
-    if (source == null || source.isEmpty || context.isAbsoluteRed) {
+    if (source == null || source.isEmpty || context.isArThemed) {
       _resolveGeneration++;
       _resolvedSource = null;
       _resolvedBrightness = null;

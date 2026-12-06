@@ -8,6 +8,7 @@ import 'package:mornye/models/settings.dart';
 import 'package:mornye/providers/runtime_profile_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/theme_provider.dart';
+import 'package:mornye/screens/settings/ar_theme_settings_section.dart';
 import 'package:mornye/screens/settings/home_layout_page.dart';
 import 'package:mornye/models/theme_settings.dart';
 import 'package:mornye/theme/absolute_red_theme.dart';
@@ -51,10 +52,15 @@ class AppearanceSettingsPage extends ConsumerWidget {
                 child: SettingsGroup(children: [DesktopWindowModeSetting()]),
               ),
 
+            // [Mornye Absolute Red] Selector de tema (xB, Mely, Personalizado),
+            // color del tema Personalizado y opciones de cada tema. Reemplaza
+            // al estilo, color y modo claro/oscuro del original.
+            if (context.isArThemed) ...arThemeSettingsSlivers(context, ref),
+
             // [Mornye Absolute Red] El estilo, el color y el modo claro no
-            // aplican (hay una sola identidad), así que se ocultan. Los
+            // aplican (los tres temas son oscuros), así que se ocultan. Los
             // valores guardados no se borran.
-            if (!context.isAbsoluteRed) ...[
+            if (!context.isArThemed) ...[
               ...settingsSectionSlivers(
                 title: context.l10n.appearanceStyle,
                 children: [

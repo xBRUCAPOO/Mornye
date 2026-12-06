@@ -265,7 +265,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
     // [Mornye Absolute Red] El valor por defecto mostrado coincide con el que
     // usa el reproductor (carátula enmarcada).
     final coverStyle = settings.playerCoverStyleFor(
-      mornye: context.isMornye || context.isAbsoluteRed,
+      mornye: context.isMornye || context.isArThemed,
     );
     // The charging rule applies to Android's background sweep only.
     final chargingOption = settings.songAnalysis && Platform.isAndroid;

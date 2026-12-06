@@ -102,7 +102,7 @@ extension _MainShellStartupPrompts on _MainShellState {
     // [Mornye Absolute Red] Las versiones publicadas son las de Mornye
     // original (otra firma: no se instalan sobre esta). Por eso solo se busca
     // si el usuario lo activa, y nunca se obliga a actualizar.
-    final absoluteRed = context.isAbsoluteRed;
+    final absoluteRed = context.isArThemed;
     if (absoluteRed && !settings.checkForUpdates) return false;
 
     // The check runs even when the user disabled update prompts: versions

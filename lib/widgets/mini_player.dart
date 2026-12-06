@@ -111,7 +111,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                     .read(settingsProvider)
                     // [Mornye Absolute Red] Mismo valor por defecto que el
                     // reproductor.
-                    .playerCoverStyleFor(mornye: context.isAbsoluteRed) !=
+                    .playerCoverStyleFor(mornye: context.isArThemed) !=
                 'fullscreen') ||
         MediaQuery.orientationOf(context) != Orientation.portrait) {
       _warmedTransition = null;

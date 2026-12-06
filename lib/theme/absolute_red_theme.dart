@@ -7,9 +7,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/constants/app_info.dart';
+import 'package:mornye/providers/ar_theme_provider.dart';
 import 'package:mornye/providers/custom_font_provider.dart';
 import 'package:mornye/providers/theme_provider.dart';
+import 'package:mornye/theme/ar_theme_settings.dart';
 import 'package:mornye/theme/app_theme.dart';
+import 'package:mornye/theme/page_transitions.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/widgets/absolute_red/terminal_effects.dart';
 
@@ -49,8 +52,164 @@ abstract final class AbsoluteRedPalette {
   static const transparent = Color(0x00000000);
 }
 
+/// [Mely / Personalizado] Colores completos de un tema. Cada tema es un
+/// conjunto de estos valores; los widgets nunca escriben colores sueltos.
+/// - [accent]: color de relleno (botones, selección, indicadores).
+/// - [accentText]: la misma tinta pero legible sobre fondo oscuro (texto,
+///   íconos y barras activas). En xB es el mismo rojo.
+@immutable
+class ArColors {
+  const ArColors({
+    required this.background,
+    required this.surface1,
+    required this.surface2,
+    required this.surface3,
+    required this.surface4,
+    required this.text,
+    required this.textMuted,
+    required this.lyricPast,
+    required this.accent,
+    required this.onAccent,
+    required this.accentText,
+    required this.accentContainer,
+    required this.line,
+    required this.lineSoft,
+    required this.wash,
+    required this.glow,
+    required this.grid,
+    required this.deep,
+    required this.error,
+    required this.errorContainer,
+  });
+
+  final Color background;
+  final Color surface1;
+  final Color surface2;
+  final Color surface3;
+  final Color surface4;
+  final Color text;
+  final Color textMuted;
+  final Color lyricPast;
+  final Color accent;
+  final Color onAccent;
+  final Color accentText;
+  final Color accentContainer;
+  final Color line;
+  final Color lineSoft;
+  final Color wash;
+  final Color glow;
+  final Color grid;
+  final Color deep;
+  final Color error;
+  final Color errorContainer;
+
+  /// Azul principal del tema Mely.
+  static const melyAccent = Color(0xFF020181);
+
+  /// Rojo de error de los temas Mely y Personalizado (sobre fondo oscuro).
+  static const _softError = Color(0xFFFF6B5E);
+  static const _softErrorContainer = Color(0xFF3A1511);
+
+  /// Tema xB: la paleta de la terminal (negro, rojo y hueso).
+  static const xb = ArColors(
+    background: AbsoluteRedPalette.black,
+    surface1: AbsoluteRedPalette.surface1,
+    surface2: AbsoluteRedPalette.surface2,
+    surface3: AbsoluteRedPalette.surface3,
+    surface4: AbsoluteRedPalette.surface4,
+    text: AbsoluteRedPalette.paper,
+    textMuted: AbsoluteRedPalette.paperMuted,
+    lyricPast: AbsoluteRedPalette.lyricPast,
+    accent: AbsoluteRedPalette.red,
+    onAccent: AbsoluteRedPalette.black,
+    accentText: AbsoluteRedPalette.red,
+    accentContainer: AbsoluteRedPalette.redContainer,
+    line: AbsoluteRedPalette.redLine,
+    lineSoft: AbsoluteRedPalette.redLineSoft,
+    wash: AbsoluteRedPalette.redWash,
+    glow: AbsoluteRedPalette.redGlow,
+    grid: AbsoluteRedPalette.redGrid,
+    deep: AbsoluteRedPalette.redDeep,
+    error: AbsoluteRedPalette.error,
+    errorContainer: AbsoluteRedPalette.redContainer,
+  );
+
+  static Color _hsl(double hue, double saturation, double lightness) =>
+      HSLColor.fromAHSL(
+        1,
+        hue,
+        saturation.clamp(0.0, 1.0),
+        lightness.clamp(0.0, 1.0),
+      ).toColor();
+
+  /// Genera un tema oscuro a partir de un color: fondos casi negros con un
+  /// velo del color, texto claro con un matiz del color y el color como
+  /// acento. Con [pureBlack] el fondo es negro puro.
+  factory ArColors.fromAccent(Color accent, {bool pureBlack = false}) {
+    final hsl = HSLColor.fromColor(accent);
+    final hue = hsl.hue;
+    final sat = hsl.saturation;
+    // Un color sin matiz (gris, blanco) da fondos neutros.
+    final tint = (sat * 0.55).clamp(0.0, 0.6);
+    Color bg(double lightness) => _hsl(hue, tint, lightness);
+    final text = _hsl(hue, (sat * 0.25).clamp(0.0, 0.3), 0.92);
+    // Sobre fondo casi negro, un color oscuro (como #020181) no se lee: el
+    // texto y los íconos usan una versión más clara de la misma tinta.
+    final accentText = hsl.lightness >= 0.62 ? accent : _hsl(hue, sat, 0.72);
+    return ArColors(
+      background: pureBlack ? bg(0) : bg(0.028),
+      surface1: bg(pureBlack ? 0.02 : 0.045),
+      surface2: bg(pureBlack ? 0.045 : 0.068),
+      surface3: bg(pureBlack ? 0.075 : 0.098),
+      surface4: bg(pureBlack ? 0.11 : 0.135),
+      text: text,
+      textMuted: _hsl(hue, (sat * 0.2).clamp(0.0, 0.25), 0.66),
+      lyricPast: _hsl(hue, (sat * 0.15).clamp(0.0, 0.2), 0.40),
+      accent: accent,
+      onAccent: accent.computeLuminance() > 0.4 ? bg(0.03) : text,
+      accentText: accentText,
+      accentContainer: hsl.lightness <= 0.35
+          ? accent
+          : _hsl(hue, sat * 0.9, 0.30),
+      line: _hsl(hue, sat * 0.55, 0.30),
+      lineSoft: _hsl(hue, sat * 0.5, 0.15),
+      wash: accentText.withValues(alpha: 0.14),
+      glow: accentText.withValues(alpha: 0.10),
+      grid: accentText.withValues(alpha: 0.06),
+      deep: _hsl(hue, sat, 0.30),
+      error: _softError,
+      errorContainer: _softErrorContainer,
+    );
+  }
+
+  /// Colores del tema elegido.
+  static ArColors forSettings(ArThemeSettings settings) {
+    final pure = settings.option(ArOption.pureBlack);
+    switch (settings.id) {
+      case ArThemeId.xb:
+        return xb;
+      case ArThemeId.mely:
+        return ArColors.fromAccent(melyAccent, pureBlack: pure);
+      case ArThemeId.custom:
+        return ArColors.fromAccent(
+          Color(settings.customAccent),
+          pureBlack: pure,
+        );
+    }
+  }
+}
+
 /// Tipografías (todas de https://fonts.google.com).
 abstract final class AbsoluteRedFonts {
+  // [Mely] Títulos, texto y letras.
+  static const melyTitle = 'Bilbo Swash Caps';
+  static const melyText = 'Nothing You Could Do';
+  static const melyLyrics = 'Playwrite ID';
+  // [Personalizado] Títulos, texto y letras.
+  static const customTitle = 'Dosis';
+  static const customText = 'Space Grotesk';
+  static const customLyrics = 'Alexandria';
+
   static const display = 'Orbitron'; // títulos, cifras, botones
   static const mono = 'Cutive Mono'; // etiquetas y metadatos
   // Canciones, fechas, hojas de información y demás textos de lectura.
@@ -64,16 +223,50 @@ abstract final class AbsoluteRedFonts {
   static const fallback = <String>[reading, 'Inter'];
 }
 
-/// Marca el árbol de widgets que usa Absolute Red. Los componentes originales
-/// solo cambian de aspecto cuando este marcador está presente, así los tests
-/// y el comportamiento original quedan intactos.
+/// Marca el árbol de widgets que usa Absolute Red y lleva lo propio del tema
+/// elegido (colores, opciones y tipografía de las letras). Los componentes
+/// originales solo cambian de aspecto cuando este marcador está presente, así
+/// los tests y el comportamiento original quedan intactos.
 @immutable
 class AbsoluteRedTheme extends ThemeExtension<AbsoluteRedTheme> {
-  const AbsoluteRedTheme({this.customFont = false});
+  const AbsoluteRedTheme({
+    this.customFont = false,
+    this.id = ArThemeId.xb,
+    this.colors = ArColors.xb,
+    this.options = const <ArOption>{},
+    this.lyricsFamily = AbsoluteRedFonts.lyrics,
+    this.lyricsVariations = AbsoluteRedFonts.lyricsVariations,
+    this.lyricsWeight = FontWeight.w400,
+    this.lyricsHeight,
+  });
 
   /// El usuario eligió su propia fuente o la del sistema: se respeta también
   /// en las letras.
   final bool customFont;
+
+  /// Tema elegido.
+  final ArThemeId id;
+
+  /// Colores del tema elegido.
+  final ArColors colors;
+
+  /// Opciones activas (ya resueltas con los valores de fábrica del tema).
+  final Set<ArOption> options;
+
+  /// Tipografía de las letras de canciones y sus ajustes.
+  final String lyricsFamily;
+  final List<FontVariation>? lyricsVariations;
+
+  /// Grosor fijo de las letras; null respeta el que pida cada pantalla.
+  final FontWeight? lyricsWeight;
+
+  /// Altura de línea de las letras; null respeta la de cada pantalla.
+  final double? lyricsHeight;
+
+  /// Estilo "terminal" (solo el tema xB): bordes con aro, brillo, bloques.
+  bool get terminal => id == ArThemeId.xb;
+
+  bool option(ArOption option) => options.contains(option);
 
   @override
   AbsoluteRedTheme copyWith() => this;
@@ -86,37 +279,108 @@ class AbsoluteRedTheme extends ThemeExtension<AbsoluteRedTheme> {
 const absoluteRedLogoAsset = 'assets/brand/absolute_red/logo.png';
 
 extension AbsoluteRedContext on BuildContext {
-  bool get isAbsoluteRed =>
-      Theme.of(this).extension<AbsoluteRedTheme>() != null;
+  AbsoluteRedTheme? get _arTheme => Theme.of(this).extension<AbsoluteRedTheme>();
 
-  /// Estilo de las letras de canciones: Geist Pixel "Square" sobre [style].
-  /// Sin el tema, o con una fuente elegida por el usuario, no cambia nada.
+  /// Estilo terminal (solo el tema xB). Con Mely, Personalizado o sin el
+  /// tema, los componentes son los originales de Mornye.
+  bool get isAbsoluteRed => _arTheme?.terminal ?? false;
+
+  /// Hay un tema de Absolute Red activo (cualquiera de los tres).
+  bool get isArThemed => _arTheme != null;
+
+  /// Colores del tema activo (xB si no hay ninguno).
+  ArColors get arColors => _arTheme?.colors ?? ArColors.xb;
+
+  /// Si la opción [option] está activa en el tema actual.
+  bool arOption(ArOption option) => _arTheme?.option(option) ?? false;
+
+  /// Estilo de las letras de canciones con la tipografía del tema sobre
+  /// [style]. Sin el tema, con una fuente elegida por el usuario o con la
+  /// opción apagada, no cambia nada.
   TextStyle lyricsStyle(TextStyle style) {
-    final theme = Theme.of(this).extension<AbsoluteRedTheme>();
-    if (theme == null || theme.customFont) return style;
+    final theme = _arTheme;
+    if (theme == null ||
+        theme.customFont ||
+        !theme.option(ArOption.lyricsThemeFont)) {
+      return style;
+    }
     return style.copyWith(
-      fontFamily: AbsoluteRedFonts.lyrics,
+      fontFamily: theme.lyricsFamily,
       fontFamilyFallback: AbsoluteRedFonts.fallback,
-      fontVariations: AbsoluteRedFonts.lyricsVariations,
-      // Geist Pixel trae un solo grosor; así no se "engorda" artificialmente.
-      fontWeight: FontWeight.w400,
+      fontVariations: theme.lyricsVariations,
+      // Algunas fuentes traen un solo grosor; así no se "engordan" de forma
+      // artificial.
+      fontWeight: theme.lyricsWeight ?? style.fontWeight,
       letterSpacing: 0,
+      height: theme.lyricsHeight ?? style.height,
     );
   }
 
   /// Nombre visible: el de Absolute Red o, sin el tema, el [original].
   String brandName(String original) =>
-      isAbsoluteRed ? AppInfo.displayName : original;
+      isArThemed ? AppInfo.displayName : original;
 
-  /// Fuente monoespaciada: Cutive Mono (Google Fonts) o, sin el tema, la del
-  /// sistema como en el original.
+  /// Fuente monoespaciada: Cutive Mono (Google Fonts) en xB o, sin el tema,
+  /// la del sistema como en el original.
   String get monoFontFamily =>
       isAbsoluteRed ? AbsoluteRedFonts.mono : 'monospace';
 
   /// Logo visible en las pantallas que muestran la marca.
-  String get brandMarkAsset => isAbsoluteRed
-      ? absoluteRedLogoAsset
-      : 'assets/images/logo-transparent.png';
+  String get brandMarkAsset =>
+      isArThemed ? absoluteRedLogoAsset : 'assets/images/logo-transparent.png';
+}
+
+/// [Mely] Transición tranquila: la pantalla aparece con un fundido y sube un
+/// poco. Solo usa opacidad y desplazamiento (baratos incluso en móviles
+/// viejos); no escala ni desenfoca.
+class ArCalmPageTransitionsBuilder extends PageTransitionsBuilder {
+  const ArCalmPageTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 380);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final eased = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+    return FadeTransition(
+      opacity: eased,
+      child: SlideTransition(
+        position: eased.drive(
+          Tween<Offset>(begin: const Offset(0, 0.02), end: Offset.zero),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// [Modo ligero] Cambio de pantalla sin animación.
+class ArInstantPageTransitionsBuilder extends PageTransitionsBuilder {
+  const ArInstantPageTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => Duration.zero;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }
 
 /// Construye el tema reutilizando [AppTheme] y sobreescribiendo su aspecto.
@@ -126,17 +390,56 @@ abstract final class AbsoluteRedThemes {
   static const double radiusSheet = 8;
 
   // Se guarda el último tema para no reconstruirlo en cada rebuild.
-  static (TargetPlatform, bool, String?)? _cacheKey;
+  static (TargetPlatform, bool, String?, String)? _cacheKey;
   static ThemeData? _cache;
 
-  static ThemeData build({bool useSystemFont = false, String? customFamily}) {
-    final key = (defaultTargetPlatform, useSystemFont, customFamily);
+  /// Construye el tema elegido en [ar] (xB, Mely o Personalizado).
+  static ThemeData build({
+    bool useSystemFont = false,
+    String? customFamily,
+    ArThemeSettings ar = const ArThemeSettings(),
+  }) {
+    final key = (defaultTargetPlatform, useSystemFont, customFamily, ar.cacheKey);
     final cached = _cache;
     if (cached != null && key == _cacheKey) return cached;
     _cacheKey = key;
-    return _cache = _build(
-      useSystemFont: useSystemFont,
-      customFamily: customFamily,
+    final theme = ar.id == ArThemeId.xb
+        ? _build(
+            useSystemFont: useSystemFont,
+            customFamily: customFamily,
+            options: ar.activeOptions,
+          )
+        : _buildSoft(
+            ar: ar,
+            useSystemFont: useSystemFont,
+            customFamily: customFamily,
+          );
+    return _cache = _applyCommonOptions(theme, ar.activeOptions);
+  }
+
+  /// Opciones que valen para los tres temas: modo ligero (sin ondas ni
+  /// transiciones) y transiciones tranquilas.
+  static ThemeData _applyCommonOptions(
+    ThemeData theme,
+    Set<ArOption> options,
+  ) {
+    final light = options.contains(ArOption.lightMode);
+    final calm = options.contains(ArOption.softAnimations);
+    if (!light && !calm) return theme;
+    const instant = ArInstantPageTransitionsBuilder();
+    const smooth = ReducedMotionPageTransitionsBuilder(
+      ArCalmPageTransitionsBuilder(),
+    );
+    final PageTransitionsBuilder builder = light ? instant : smooth;
+    return theme.copyWith(
+      // Sin ondas animadas en modo ligero; con animaciones suaves, la onda
+      // clásica (más liviana que el destello de Material 3).
+      splashFactory: light ? NoSplash.splashFactory : InkRipple.splashFactory,
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          for (final platform in TargetPlatform.values) platform: builder,
+        },
+      ),
     );
   }
 
@@ -230,8 +533,14 @@ abstract final class AbsoluteRedThemes {
   static ThemeData _build({
     required bool useSystemFont,
     required String? customFamily,
+    Set<ArOption> options = const <ArOption>{},
   }) {
     final custom = useSystemFont || customFamily != null;
+    // [Opción "botones cuadrados"] Apagada, las formas del tema se redondean.
+    final square = options.contains(ArOption.squareButtons);
+    final radius = square ? AbsoluteRedThemes.radius : 14.0;
+    final radiusSmall = square ? AbsoluteRedThemes.radiusSmall : 8.0;
+    final radiusSheet = square ? AbsoluteRedThemes.radiusSheet : 24.0;
     final reading =
         customFamily ?? (useSystemFont ? null : AbsoluteRedFonts.reading);
     final scheme = _scheme();
@@ -300,7 +609,12 @@ abstract final class AbsoluteRedThemes {
       iconTheme: const IconThemeData(color: AbsoluteRedPalette.paper),
       extensions: <ThemeExtension<dynamic>>[
         tokens,
-        AbsoluteRedTheme(customFont: custom),
+        AbsoluteRedTheme(
+          customFont: custom,
+          id: ArThemeId.xb,
+          colors: ArColors.xb,
+          options: options,
+        ),
       ],
       appBarTheme: base.appBarTheme.copyWith(
         backgroundColor: AbsoluteRedPalette.black,
@@ -418,7 +732,8 @@ abstract final class AbsoluteRedThemes {
         backgroundColor: AbsoluteRedPalette.surface1,
         modalBackgroundColor: AbsoluteRedPalette.surface1,
         surfaceTintColor: AbsoluteRedPalette.transparent,
-        shape: const RoundedRectangleBorder(
+        // [Botones cuadrados] El radio depende de la opción: ya no es const.
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(radiusSheet),
           ),
@@ -566,6 +881,207 @@ abstract final class AbsoluteRedThemes {
       ),
     );
   }
+
+  /// [Mely / Personalizado] Esquema de colores oscuro del tema. Los roles
+  /// "primary" llevan la tinta legible sobre fondo oscuro (texto, íconos,
+  /// barras activas) y los "container" el color de relleno (#020181 en Mely).
+  static ColorScheme _softScheme(ArColors c) {
+    final seeded = ColorScheme.fromSeed(
+      seedColor: c.accent,
+      brightness: Brightness.dark,
+    );
+    return seeded.copyWith(
+      primary: c.accentText,
+      onPrimary: c.background,
+      primaryContainer: c.accentContainer,
+      onPrimaryContainer: c.text,
+      secondary: c.accentText,
+      onSecondary: c.background,
+      secondaryContainer: c.accentContainer,
+      onSecondaryContainer: c.text,
+      tertiary: c.text,
+      onTertiary: c.background,
+      tertiaryContainer: c.surface3,
+      onTertiaryContainer: c.text,
+      error: c.error,
+      onError: c.background,
+      errorContainer: c.errorContainer,
+      onErrorContainer: c.text,
+      surface: c.background,
+      onSurface: c.text,
+      onSurfaceVariant: c.textMuted,
+      surfaceDim: c.background,
+      surfaceBright: c.surface4,
+      surfaceContainerLowest: c.background,
+      surfaceContainerLow: c.surface1,
+      surfaceContainer: c.surface2,
+      surfaceContainerHigh: c.surface3,
+      surfaceContainerHighest: c.surface4,
+      // Bordes de campos y botones con contorno: algo más claros que las
+      // líneas suaves para que se vean sobre el fondo casi negro.
+      outline: Color.lerp(c.line, c.accentText, 0.35) ?? c.line,
+      outlineVariant: c.lineSoft,
+      inverseSurface: c.text,
+      onInverseSurface: c.background,
+      inversePrimary: c.deep,
+      shadow: AbsoluteRedPalette.shadow,
+      scrim: AbsoluteRedPalette.shadow,
+      surfaceTint: AbsoluteRedPalette.transparent,
+    );
+  }
+
+  /// [Mely / Personalizado] Tema con los componentes originales de Mornye
+  /// (botones, barras deslizables, chips) pero con los colores, las
+  /// tipografías y las opciones del tema elegido.
+  static ThemeData _buildSoft({
+    required ArThemeSettings ar,
+    required bool useSystemFont,
+    required String? customFamily,
+  }) {
+    final colors = ArColors.forSettings(ar);
+    final on = ar.activeOptions;
+    final isMely = ar.id == ArThemeId.mely;
+    // Si el usuario eligió su fuente o la del sistema, se respeta; con la
+    // opción de tipografías apagada, queda la original de la app.
+    final custom = useSystemFont || customFamily != null;
+    final themed = on.contains(ArOption.themeFonts) && !custom;
+    final titleFamily = themed
+        ? (isMely ? AbsoluteRedFonts.melyTitle : AbsoluteRedFonts.customTitle)
+        : null;
+    final textFamily = custom
+        ? customFamily
+        : (themed
+              ? (isMely
+                    ? AbsoluteRedFonts.melyText
+                    : AbsoluteRedFonts.customText)
+              : null);
+
+    final base = AppTheme.dark(
+      dynamicScheme: _softScheme(colors),
+      isAmoled: false,
+      useSystemFont: useSystemFont,
+      fontFamily: textFamily,
+    );
+
+    // Títulos con su tipografía; Bilbo Swash Caps es de caja pequeña, por eso
+    // se agranda un poco.
+    final titleScale = isMely ? 1.2 : 1.08;
+    TextStyle? title(TextStyle? style) {
+      if (style == null || titleFamily == null) return style;
+      final size = style.fontSize;
+      return style.copyWith(
+        fontFamily: titleFamily,
+        fontFamilyFallback: const <String>['Inter'],
+        fontSize: size == null ? null : size * titleScale,
+        // Bilbo Swash Caps trae un solo grosor.
+        fontWeight: isMely ? FontWeight.w400 : FontWeight.w600,
+      );
+    }
+
+    final text = base.textTheme.copyWith(
+      displayLarge: title(base.textTheme.displayLarge),
+      displayMedium: title(base.textTheme.displayMedium),
+      displaySmall: title(base.textTheme.displaySmall),
+      headlineLarge: title(base.textTheme.headlineLarge),
+      headlineMedium: title(base.textTheme.headlineMedium),
+      headlineSmall: title(base.textTheme.headlineSmall),
+      titleLarge: title(base.textTheme.titleLarge),
+    );
+
+    final tokens = (base.extension<AppTokens>() ?? AppTokens.standard);
+
+    // [Opción "botones cuadrados"] Esquinas casi rectas en botones, tarjetas,
+    // chips y diálogos. Apagada, quedan las formas originales de Mornye.
+    final square = on.contains(ArOption.squareButtons);
+    final squareShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AbsoluteRedThemes.radius),
+    );
+    ButtonStyle? squared(ButtonStyle? style) => square
+        ? (style ?? const ButtonStyle()).copyWith(
+            shape: WidgetStatePropertyAll<OutlinedBorder>(squareShape),
+          )
+        : style;
+
+    // Botones rellenos: el color principal del tema (#020181 en Mely) con
+    // texto claro; los roles "primary" quedan para texto e íconos.
+    ButtonStyle filled(ButtonStyle? style) =>
+        (squared(style) ?? const ButtonStyle()).copyWith(
+          backgroundColor: WidgetStateProperty.resolveWith<Color?>(
+            (states) => states.contains(WidgetState.disabled)
+                ? colors.surface3
+                : colors.accent,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith<Color?>(
+            (states) => states.contains(WidgetState.disabled)
+                ? colors.textMuted
+                : colors.onAccent,
+          ),
+        );
+
+    return base.copyWith(
+      scaffoldBackgroundColor: colors.background,
+      canvasColor: colors.background,
+      // Onda clásica: más liviana que el destello de Material 3.
+      splashFactory: InkRipple.splashFactory,
+      textTheme: text,
+      primaryTextTheme: text,
+      extensions: <ThemeExtension<dynamic>>[
+        tokens,
+        AbsoluteRedTheme(
+          customFont: custom,
+          id: ar.id,
+          colors: colors,
+          options: on,
+          lyricsFamily: isMely
+              ? AbsoluteRedFonts.melyLyrics
+              : AbsoluteRedFonts.customLyrics,
+          lyricsVariations: null,
+          // Playwrite ID llega a 400; Alexandria respeta el grosor pedido.
+          lyricsWeight: isMely ? FontWeight.w400 : null,
+          // Playwrite ID trae una altura de línea enorme: se fija una normal.
+          lyricsHeight: isMely ? 1.35 : null,
+        ),
+      ],
+      appBarTheme: base.appBarTheme.copyWith(
+        backgroundColor: colors.background,
+        surfaceTintColor: AbsoluteRedPalette.transparent,
+        scrolledUnderElevation: 0,
+        titleTextStyle: title(base.appBarTheme.titleTextStyle),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: filled(base.filledButtonTheme.style),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: squared(base.elevatedButtonTheme.style),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: squared(base.outlinedButtonTheme.style),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: squared(base.textButtonTheme.style),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: squared(base.iconButtonTheme.style),
+      ),
+      floatingActionButtonTheme: base.floatingActionButtonTheme.copyWith(
+        backgroundColor: colors.accent,
+        foregroundColor: colors.onAccent,
+        shape: square ? squareShape : null,
+      ),
+      cardTheme: square
+          ? base.cardTheme.copyWith(shape: squareShape)
+          : base.cardTheme,
+      chipTheme: square
+          ? base.chipTheme.copyWith(shape: squareShape)
+          : base.chipTheme,
+      dialogTheme: square
+          ? base.dialogTheme.copyWith(shape: squareShape)
+          : base.dialogTheme,
+      navigationBarTheme: square
+          ? base.navigationBarTheme.copyWith(indicatorShape: squareShape)
+          : base.navigationBarTheme,
+    );
+  }
 }
 
 /// Reemplaza a `DynamicColorWrapper` en la app: un único estilo, siempre
@@ -585,9 +1101,12 @@ class AbsoluteRedThemeBuilder extends ConsumerWidget {
     final customFamily = ref.watch(
       customFontFamilyProvider.select((font) => font.asData?.value),
     );
+    // [Mely / Personalizado] El tema elegido y sus opciones.
+    final ar = ref.watch(arThemeProvider);
     final theme = AbsoluteRedThemes.build(
       useSystemFont: useSystemFont,
       customFamily: customFamily,
+      ar: ar,
     );
     return builder(theme, theme, ThemeMode.dark);
   }

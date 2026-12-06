@@ -364,8 +364,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     if (!mounted || artUri == null) return;
     if (context.isMornye) {
       unawaited(CoverPalette.resolveSourceColor(artUri));
-    } else if (!context.isAbsoluteRed) {
-      // [Mornye Absolute Red] No se calculan colores de la carátula: no se usan.
+    } else if (!context.isArThemed) {
+      // [Mornye Absolute Red] No se calculan colores de la carátula (en ningún
+      // tema de Absolute Red): no se usan.
       PlayerArtworkTheme.warm(artUri, Theme.of(context).brightness);
     }
   }
@@ -444,7 +445,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     // [Mornye Absolute Red] Si no se eligió un estilo de carátula, se usa la
     // carátula enmarcada (no la de pantalla completa). La elección guardada se
     // respeta.
-    final framedByDefault = mornye || context.isAbsoluteRed;
+    final framedByDefault = mornye || context.isArThemed;
     final fullScreenCover = ref.watch(
       settingsProvider.select(
         (s) => s.playerCoverStyleFor(mornye: framedByDefault) == 'fullscreen',

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:mornye/theme/absolute_red_theme.dart';
+import 'package:mornye/theme/ar_theme_settings.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/skip_autofocus.dart';
 
@@ -8,9 +9,13 @@ import 'package:mornye/widgets/skip_autofocus.dart';
 /// the OS requests reduced motion. Mornye owns its own component system.
 // [Mornye Absolute Red] Las formas redondeadas y elásticas de Material
 // Expressive no van con la estética de terminal; se usan los controles planos.
+// Mely y Personalizado usan los controles originales de Mornye, salvo que se
+// active "botones cuadrados" o el modo ligero (controles planos y sin movimiento).
 bool materialExpressiveEnabled(BuildContext context) =>
     !context.isMornye &&
     !context.isAbsoluteRed &&
+    !context.arOption(ArOption.squareButtons) &&
+    !context.arOption(ArOption.lightMode) &&
     !MediaQuery.disableAnimationsOf(context);
 
 /// Bridges the app's Flutter theme to the separate Material UI widget library.

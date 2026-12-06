@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/theme/absolute_red_theme.dart';
+import 'package:mornye/theme/ar_theme_settings.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/app_icon.dart';
@@ -163,7 +164,8 @@ class AppSliverHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     // [Mornye Absolute Red] Títulos de pantalla en mayúsculas, como en la
     // terminal.
-    final title = context.isAbsoluteRed
+    // Es una opción del tema (activada por defecto solo en xB).
+    final title = context.arOption(ArOption.uppercaseTitles)
         ? this.title.toUpperCase()
         : this.title;
     // Pages inside a page sheet take its fixed header. A custom [leading]

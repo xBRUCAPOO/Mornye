@@ -21,6 +21,7 @@ import 'package:mornye/services/link/sync/link_sync_runner.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_scroll_physics.dart';
 import 'package:mornye/theme/absolute_red_theme.dart';
+import 'package:mornye/theme/ar_theme_settings.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/l10n/supported_locales.dart';
@@ -340,15 +341,23 @@ class MornyeApp extends ConsumerWidget {
           themeAnimationCurve: themeMotion.curve,
           // [Mornye Absolute Red] Animación de arranque y capa de pantalla de
           // terminal por encima de la app; no interceptan toques.
-          builder: (context, child) => TerminalBootSplash(
-            child: TerminalScreenOverlay(
-              child: buildAppContent(
-                context,
-                child,
-                heroAnimationsEnabled: heroAnimationsEnabled,
-              ),
-            ),
-          ),
+          builder: (context, child) {
+            final content = buildAppContent(
+              context,
+              child,
+              heroAnimationsEnabled: heroAnimationsEnabled,
+            );
+            // [Mely / Personalizado] La capa de pantalla y la animación de
+            // arranque son opciones de cada tema; el modo ligero las apaga.
+            final light = context.arOption(ArOption.lightMode);
+            final layered =
+                !light && context.arOption(ArOption.screenEffects)
+                ? TerminalScreenOverlay(child: content)
+                : content;
+            return !light && context.arOption(ArOption.bootSplash)
+                ? TerminalBootSplash(child: layered)
+                : layered;
+          },
           routerConfig: router,
           locale: locale,
           localeResolutionCallback: (deviceLocale, supportedLocales) {

@@ -215,6 +215,14 @@ flutter:
     # [Mornye Absolute Red] Licencias OFL de Quantico y Geist Pixel.
     - assets/fonts/Quantico-LICENSE.txt
     - assets/fonts/GeistPixel-LICENSE.txt
+    # [Mornye Absolute Red] Licencias OFL de las fuentes de los temas Mely y
+    # Personalizado.
+    - assets/fonts/BilboSwashCaps-LICENSE.txt
+    - assets/fonts/NothingYouCouldDo-LICENSE.txt
+    - assets/fonts/PlaywriteID-LICENSE.txt
+    - assets/fonts/Dosis-LICENSE.txt
+    - assets/fonts/SpaceGrotesk-LICENSE.txt
+    - assets/fonts/Alexandria-LICENSE.txt
     - assets/licenses/usb.txt
     - assets/licenses/oboe.txt
     - assets/licenses/wavpack.txt
@@ -257,3 +265,23 @@ flutter:
     - family: Geist Pixel
       fonts:
         - asset: assets/fonts/GeistPixel-Variable.ttf
+    # [Mornye Absolute Red] Fuentes de los temas Mely y Personalizado
+    # (fonts.google.com): títulos, texto y letras de canciones.
+    - family: Bilbo Swash Caps
+      fonts:
+        - asset: assets/fonts/BilboSwashCaps-Regular.ttf
+    - family: Nothing You Could Do
+      fonts:
+        - asset: assets/fonts/NothingYouCouldDo-Regular.ttf
+    - family: Playwrite ID
+      fonts:
+        - asset: assets/fonts/PlaywriteID-Variable.ttf
+    - family: Dosis
+      fonts:
+        - asset: assets/fonts/Dosis-Variable.ttf
+    - family: Space Grotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-Variable.ttf
+    - family: Alexandria
+      fonts:
+        - asset: assets/fonts/Alexandria-Variable.ttf
