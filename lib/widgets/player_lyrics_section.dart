@@ -32,6 +32,7 @@ class PlayerLyricsSection extends ConsumerWidget {
     required this.colorScheme,
     required this.isActive,
     this.animateWords = true,
+    this.searchWhenEmpty = true,
     this.options,
     this.onShareLyrics,
   });
@@ -41,6 +42,11 @@ class PlayerLyricsSection extends ConsumerWidget {
   final ColorScheme colorScheme;
   final bool isActive;
   final bool animateWords;
+
+  /// [Mornye Absolute Red] Si la canción no tiene letras, las busca en
+  /// internet sola mientras este apartado se ve ([isActive]). Quien lo arma
+  /// oculto (el reproductor de escritorio) lo apaga hasta mostrarlo.
+  final bool searchWhenEmpty;
   final Widget? options;
 
   /// Long-pressing lyrics opens sharing, preselecting a timed line.
@@ -100,6 +106,7 @@ class PlayerLyricsSection extends ConsumerWidget {
       );
     }
     if (metadata.lyrics.isEmpty) {
+      if (isActive && searchWhenEmpty) _searchAutomatically(context);
       // Scrolls when a short screen leaves too little room above the
       // controls, so the search button stays reachable.
       return LayoutBuilder(
@@ -124,6 +131,23 @@ class PlayerLyricsSection extends ConsumerWidget {
       );
     }
     return _lyricsContent(context, visibility, lyrics);
+  }
+
+  /// [Mornye Absolute Red] Al abrir las letras de una canción que no las
+  /// tiene, las busca en internet sin tener que tocar "Buscar en línea"
+  /// (una vez por canción; ver [PlayerMetadataController.searchOnlineIfMissing]).
+  /// Se pide después del cuadro, no mientras se dibuja.
+  void _searchAutomatically(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!context.mounted) return;
+      final searched = await metadata.searchOnlineIfMissing();
+      if (searched && context.mounted && metadata.onlineLyricsSaveFailed) {
+        showAppSnackBar(
+          context,
+          content: Text(context.l10n.snackbarFailedToEmbedLyrics),
+        );
+      }
+    });
   }
 
   Widget _noLyrics(BuildContext context) => Padding(

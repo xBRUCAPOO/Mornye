@@ -74,7 +74,9 @@ void main() {
   for (final desktop in [false, true]) {
     for (final mornye in [false, true]) {
       testWidgets(
-        'Search online saves found lyrics and reports write failure (desktop=$desktop, Mornye=$mornye)',
+        // [Mornye Absolute Red] Al abrir las letras se buscan solas, sin
+        // tocar "Search online".
+        'Opening lyrics searches online, saves found lyrics and reports write failure (desktop=$desktop, Mornye=$mornye)',
         (tester) async {
           debugDesktopPlatformOverride = desktop;
           addTearDown(() => debugDesktopPlatformOverride = null);
@@ -123,8 +125,6 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          await tester.tap(search);
-          await tester.pumpAndSettle();
           expect(writes, [('/music/song.flac', 'Found lyrics')]);
           expect(find.text('Found lyrics'), findsOneWidget);
           expect(search, findsNothing);
@@ -165,5 +165,75 @@ void main() {
 
     await tester.tap(search);
     expect(metadata.searches, 1);
+  });
+
+  // [Mornye Absolute Red] Búsqueda automática de letras al abrir el apartado.
+  group('automatic online search', () {
+    Future<(PlayerMetadataController, List<String>)> pumpSearch(
+      WidgetTester tester, {
+      required bool active,
+    }) async {
+      final fetches = <String>[];
+      final metadata = PlayerMetadataController(
+        sidecar: const EmptyLyricsSidecar(),
+        lrcFile: const EmptyLyricsSidecar(),
+        readMetadata: (_) async => const {},
+        parseLyrics: (raw) async => LyricsParser.parse(raw),
+        fetchOnlineLyrics: (item) async {
+          fetches.add(item.title);
+          return '';
+        },
+        saveOnlineLyrics: (_, _) async {},
+      );
+      final preview = PlaybackSeekPreview();
+      addTearDown(metadata.dispose);
+      addTearDown(preview.dispose);
+      await metadata.load(
+        MediaItem(
+          id: 'song',
+          title: 'Song',
+          artist: 'Artist',
+          extras: const {'source': '/music/song.flac'},
+        ),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: PlayerLyricsSection(
+                metadata: metadata,
+                seekPreview: preview,
+                colorScheme: const ColorScheme.dark(),
+                isActive: active,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (metadata, fetches);
+    }
+
+    testWidgets('searches once per song and leaves the button to retry', (
+      tester,
+    ) async {
+      final (metadata, fetches) = await pumpSearch(tester, active: true);
+      expect(fetches, ['Song']);
+      expect(metadata.onlineSearchMissed, isTrue);
+      // Rebuilding the empty lyrics does not search again.
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(fetches, ['Song']);
+      await tester.tap(search);
+      await tester.pumpAndSettle();
+      expect(fetches, ['Song', 'Song']);
+    });
+
+    testWidgets('hidden lyrics do not search', (tester) async {
+      final (_, fetches) = await pumpSearch(tester, active: false);
+      expect(fetches, isEmpty);
+    });
   });
 }

@@ -79,7 +79,8 @@ class PlayerWidgetProvider : AppWidgetProvider() {
         super.onReceive(context, intent)
         if (intent.action != ACTION) return
         val command = intent.getStringExtra(COMMAND) ?: return
-        if (command !in setOf("toggle", "next", "previous")) return
+        // [Mornye Absolute Red] "favorite": la estrella del estilo Cristal.
+        if (command !in setOf("toggle", "next", "previous", "favorite")) return
         val pending = goAsync()
         if (!PlayerWidgetBridge.command(command) { pending.finish() }) {
             // A killed process has no audio engine. A widget click may launch
@@ -125,6 +126,13 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+        /** Botón del widget que manda [command] al reproductor de la app. */
+        fun commandIntent(context: Context, command: String): PendingIntent = PendingIntent.getBroadcast(
+            context, 8200 + command.hashCode(),
+            Intent(context, PlayerWidgetProvider::class.java).setAction(ACTION).putExtra(COMMAND, command),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
         fun update(context: Context, ids: IntArray? = null, stateOverride: JSONObject? = null) {
             val manager = AppWidgetManager.getInstance(context)
             val widgets = ids ?: manager.getAppWidgetIds(ComponentName(context, PlayerWidgetProvider::class.java))
@@ -148,6 +156,8 @@ class PlayerWidgetProvider : AppWidgetProvider() {
                 }
             }
             cover?.recycle()
+            // [Mornye Absolute Red] Barra de progreso de los widgets Cristal.
+            PlayerWidgetGlass.sync(context, state)
         }
 
         /**
@@ -160,13 +170,21 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             if (widgets.isEmpty()) return
             val state = stateOverride ?: state(context)
             for (id in widgets) {
+                // [Mornye Absolute Red] El estilo Cristal tiene su propio
+                // diseño: texto común y la barra de progreso al día.
+                val prefs = preferences(context)
+                if (PlayerWidgetGlass.isGlass(prefs.getString("theme_$id", "dark"))) {
+                    manager.partiallyUpdateAppWidget(
+                        id, PlayerWidgetGlass.textViews(context, state, prefs.getBoolean("artist_$id", true)),
+                    )
+                    continue
+                }
                 val options = manager.getAppWidgetOptions(id)
                 val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280)
                 val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 150)
                 val views = RemoteViews(context.packageName, layout(width, height))
                 // [Mornye Absolute Red] El texto va dibujado en Quantico y
                 // necesita saber el tema, el tamaño y si hay portada.
-                val prefs = preferences(context)
                 val hasCover = state.optString("artworkKey").isNotEmpty() &&
                     File(context.filesDir, "player-widget-cover.png").isFile
                 setText(
@@ -175,6 +193,7 @@ class PlayerWidgetProvider : AppWidgetProvider() {
                 )
                 manager.partiallyUpdateAppWidget(id, views)
             }
+            PlayerWidgetGlass.sync(context, state)
         }
 
         // The wide row needs room for the cover and all three controls;
@@ -255,6 +274,10 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             showArtist: Boolean, width: Int, height: Int,
             ownedBitmaps: MutableList<Bitmap>? = null,
         ): RemoteViews {
+            // [Mornye Absolute Red] Estilo "Cristal": diseño propio.
+            if (PlayerWidgetGlass.isGlass(theme)) {
+                return PlayerWidgetGlass.render(context, state, cover, showArtist, width, height, ownedBitmaps)
+            }
             val active = state.optBoolean("canPlay")
             val playing = state.optBoolean("playing")
             val density = context.resources.displayMetrics.density
@@ -312,11 +335,7 @@ class PlayerWidgetProvider : AppWidgetProvider() {
                     views.setInt(icon, "setImageAlpha", alpha)
                 }
                 views.setBoolean(root, "setEnabled", enabled)
-                views.setOnClickPendingIntent(root, PendingIntent.getBroadcast(
-                    context, 8200 + command.hashCode(),
-                    Intent(context, PlayerWidgetProvider::class.java).setAction(ACTION).putExtra(COMMAND, command),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                ))
+                views.setOnClickPendingIntent(root, commandIntent(context, command))
             }
             // [Mornye Absolute Red] "Aro + brillo": al sonar suma la barrita.
             views.setImageViewResource(
@@ -365,6 +384,8 @@ class PlayerWidgetProvider : AppWidgetProvider() {
         fun palette(context: Context, theme: String?, seed: Int): Palette {
             // [Mornye Absolute Red] "Oscuro" usa la paleta terminal fija; "Portada" y "Claro" siguen igual.
             if (theme == "dark") return absoluteRedPalette(context)
+            // [Mornye Absolute Red] "Cristal": vidrio gris y blanco.
+            if (PlayerWidgetGlass.isGlass(theme)) return PlayerWidgetGlass.palette(context)
             if (theme != "light" && theme != "dark") return tonalPalette(seed, dark = true)
             val dark = theme == "dark"
             if (Build.VERSION.SDK_INT < 31) return tonalPalette(0xff6750a4.toInt(), dark)
@@ -592,6 +613,10 @@ object PlayerWidgetBridge : FlutterEngine.EngineLifecycleListener {
                                 val bytes = data["artwork"] as? ByteArray
                                 val state = JSONObject()
                                 data.forEach { (key, value) -> if (key is String && key != "artwork") state.put(key, value) }
+                                // [Mornye Absolute Red] Cuándo llegó la posición y de qué
+                                // proceso: el estilo Cristal cuenta el tiempo desde acá.
+                                state.put("positionAt", System.currentTimeMillis())
+                                state.put("session", PlayerWidgetGlass.SESSION)
                                 val isLyric = state.optBoolean("lyric")
                                 // Transient lyric ticks with no widget installed need no disk or IPC work.
                                 if (installed == 0 && isLyric && bytes == null) {
@@ -657,21 +682,45 @@ object PlayerWidgetBridge : FlutterEngine.EngineLifecycleListener {
         }
     }
 
-    /** Whether [new] differs from [old] only in title, artist, or lyric flag. */
+    /**
+     * Keys a partial update can set: the two text lines, the lyric flag and
+     * ([Mornye Absolute Red]) the position the Glass style's progress shows.
+     */
+    private val textKeys = setOf("title", "artist", "lyric", "positionMs", "positionAt")
+
+    /** Whether [new] differs from [old] only in title, artist, lyric flag or position. */
     private fun onlyTextChanged(old: JSONObject, new: JSONObject): Boolean {
         if (old.length() == 0) return false
         val checked = HashSet<String>()
         for (key in new.keys()) {
-            if (key == "title" || key == "artist" || key == "lyric") continue
+            if (key in textKeys) continue
             checked.add(key)
             // Numbers come back from the stored text in another width.
             if (old.opt(key)?.toString() != new.opt(key)?.toString()) return false
         }
         for (key in old.keys()) {
-            if (key == "title" || key == "artist" || key == "lyric" || checked.contains(key)) continue
+            if (key in textKeys || checked.contains(key)) continue
             if (old.opt(key)?.toString() != new.opt(key)?.toString()) return false
         }
         return true
+    }
+
+    /**
+     * [Mornye Absolute Red] Pide a la app la posición de la canción para la
+     * barra del estilo Cristal. Responde null si la app no está lista. Se
+     * llama en el hilo principal.
+     */
+    fun position(callback: (Map<*, *>?) -> Unit) {
+        val bridge = channel
+        if (bridge == null || !ready) {
+            callback(null)
+            return
+        }
+        bridge.invokeMethod("position", null, object : MethodChannel.Result {
+            override fun success(result: Any?) = callback(result as? Map<*, *>)
+            override fun error(code: String, message: String?, details: Any?) = callback(null)
+            override fun notImplemented() = callback(null)
+        })
     }
 
     override fun onPreEngineRestart() {

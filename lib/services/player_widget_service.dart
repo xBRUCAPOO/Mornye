@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mornye/services/cover_cache_manager.dart';
 import 'package:mornye/services/lock_screen_lyrics.dart';
+import 'package:mornye/services/playback_notification.dart';
 import 'package:mornye/utils/logger.dart';
 
 class PlayerWidgetArtwork {
@@ -66,6 +67,10 @@ class PlayerWidgetService {
         await _setInstalledWidgetCount(call.arguments as int);
         return true;
       }
+      // [Mornye Absolute Red] El widget "Cristal" pregunta una vez por
+      // segundo (solo mientras suena y con la pantalla encendida) dónde va la
+      // canción, para correr su barra de progreso.
+      if (call.method == 'position') return _position();
       if (call.method != 'command' || call.arguments is! String) return false;
       final command = call.arguments as String;
       if (!const {
@@ -75,6 +80,8 @@ class PlayerWidgetService {
         'next',
         'previous',
         'open',
+        // [Mornye Absolute Red] La estrella del widget "Cristal".
+        'favorite',
       }.contains(command)) {
         return false;
       }
@@ -164,6 +171,10 @@ class PlayerWidgetService {
               state.controls.any(
                 (control) => control.action == MediaAction.skipToNext,
               ),
+              // [Mornye Absolute Red] La estrella y la velocidad que muestra
+              // el widget "Cristal".
+              _favoriteOf(state),
+              state.speed,
             ),
           )
           .distinct(
@@ -216,10 +227,19 @@ class PlayerWidgetService {
       ),
       'artworkKey': _artwork == null ? '' : _artUri.toString(),
       'background': _artwork?.background ?? 0xff292433,
+      // [Mornye Absolute Red] Para el estilo "Cristal": la estrella de
+      // favoritos (la misma de la notificación), la duración y la velocidad.
+      'canFavorite': item != null && _favoriteOf(state) != null,
+      'favorite': item != null && _favoriteOf(state) == true,
+      'durationMs': item?.duration?.inMilliseconds ?? 0,
+      'speed': state.speed,
     };
     final key = jsonEncode(payload);
     if (!force && key == _lastPayload) return _writes;
     _lastPayload = key;
+    // [Mornye Absolute Red] La posición viaja con cada envío pero no cuenta
+    // como cambio: si contara, cada segundo sería una escritura nueva.
+    final position = state.position.inMilliseconds;
     // No position ticks cross the platform channel. Widgets refresh on a
     // track/transport change, not twice a second alongside the player UI.
     final artwork = _artwork;
@@ -227,6 +247,7 @@ class PlayerWidgetService {
       try {
         await _channel.invokeMethod<void>('update', {
           ...payload,
+          'positionMs': position,
           if (artwork != null && payload['artworkKey'] != _lastArtworkKey)
             'artwork': artwork.png,
         });
@@ -240,6 +261,29 @@ class PlayerWidgetService {
       }
     });
     return _writes;
+  }
+
+  /// [Mornye Absolute Red] Si la canción está en favoritos, según la estrella
+  /// que ya muestra la notificación; null si no hay estrella (una radio, un
+  /// episodio).
+  static bool? _favoriteOf(PlaybackState state) {
+    for (final control in state.controls) {
+      if (control.customAction?.name == PlaybackNotification.favoriteAction) {
+        return control.androidIcon == PlaybackNotification.lovedIcon;
+      }
+    }
+    return null;
+  }
+
+  /// [Mornye Absolute Red] Dónde va la canción, para la barra del widget
+  /// "Cristal".
+  Map<String, Object?>? _position() {
+    final handler = _handler;
+    if (handler == null) return null;
+    return {
+      'positionMs': handler.playbackState.value.position.inMilliseconds,
+      'durationMs': handler.mediaItem.value?.duration?.inMilliseconds ?? 0,
+    };
   }
 
   /// [Mornye Absolute Red] Último juego de colores mandado a los widgets.
@@ -279,6 +323,10 @@ class PlayerWidgetService {
         await handler.skipToNext();
       case 'previous':
         await handler.skipToPrevious();
+      // [Mornye Absolute Red] La estrella del widget "Cristal": lo mismo que
+      // la de la notificación.
+      case 'favorite':
+        await handler.customAction(PlaybackNotification.favoriteAction);
     }
   }
 

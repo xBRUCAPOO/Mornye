@@ -60,14 +60,27 @@ class PlayerWidgetConfigurationActivity : Activity() {
         findViewById<View>(R.id.config_scrim).setOnClickListener { finish() }
 
         val themes = findViewById<LinearLayout>(R.id.config_themes)
+        // [Mornye Absolute Red] Cuatro estilos (se suma "Cristal"): van de a
+        // dos por fila para que las muestras no se aprieten.
+        var row: LinearLayout? = null
         listOf(
             "artwork" to R.string.player_widget_artwork,
             "light" to R.string.player_widget_light,
             "dark" to R.string.player_widget_dark,
+            PlayerWidgetGlass.THEME to R.string.player_widget_glass,
         ).forEachIndexed { index, (key, label) ->
+            val column = index % 2
+            val current = if (column == 0 || row == null) {
+                LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }.also {
+                    themes.addView(it, LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+                    ).apply { if (index > 0) topMargin = dp(12) })
+                    row = it
+                }
+            } else row!!
             val tile = themeTile(key, getString(label))
-            themes.addView(tile, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                if (index > 0) marginStart = dp(12)
+            current.addView(tile, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                if (column > 0) marginStart = dp(12)
             })
             tiles += key to tile
         }

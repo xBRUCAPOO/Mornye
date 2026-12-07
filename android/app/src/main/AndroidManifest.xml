@@ -54,10 +54,13 @@
         <!-- Presence uses RPC only; do not expose unused SDK voice/auth components. -->
         <service android:name="com.discord.socialsdk.ForegroundService" tools:node="remove" />
         <activity android:name="com.discord.socialsdk.AuthenticationActivity" tools:node="remove" />
+        <!-- [Mornye Absolute Red] taskAffinity vacío: los auriculares del widget
+             "Cristal" abren el selector de salida sin traer la app al frente. -->
         <activity
             android:name=".AudioOutputActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name=".MainActivity"

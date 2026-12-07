@@ -6,6 +6,10 @@ class PlaybackNotification {
   static const favoriteAction = 'mornye.favorite';
   static const shuffleAction = 'mornye.shuffle';
 
+  /// [Mornye Absolute Red] Icono de la estrella llena: el widget "Cristal"
+  /// lo lee para saber si la canción está en favoritos.
+  static const lovedIcon = 'drawable/ic_notification_star_filled';
+
   final bool mornye;
   final String? mediaId;
   final String? source;
@@ -68,7 +72,7 @@ class PlaybackNotification {
       MediaControl.custom(
         name: favoriteAction,
         androidIcon: current && loved
-            ? 'drawable/ic_notification_star_filled'
+            ? lovedIcon
             : 'drawable/ic_notification_star',
         label: current && loved ? unfavoriteLabel : favoriteLabel,
       ),

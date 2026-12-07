@@ -537,6 +537,8 @@ class _DesktopNowPlayingState extends ConsumerState<DesktopNowPlaying> {
                       colorScheme: colorScheme,
                       isActive: true,
                       animateWords: showsLyrics,
+                      // [Mornye Absolute Red] Oculto no busca letras solo.
+                      searchWhenEmpty: showsLyrics,
                       options: LyricsOptionsButton(
                         metadata: _metadata,
                         colorScheme: colorScheme,

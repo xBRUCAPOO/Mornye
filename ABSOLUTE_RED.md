@@ -37,6 +37,23 @@ permisos de Android ni el identificador `com.zarz.mornye`. No se agregaron depen
   La app oficial puede forzar la actualización y eso te dejaría bloqueado en esta versión.
 - En el widget del reproductor, el estilo "Oscuro" ahora es el terminal y es el predeterminado.
   "Portada" y "Claro" siguen como antes.
+- El widget del reproductor suma el estilo **"Cristal"** (en inglés, "Glass"), con cualquier tema.
+  Se elige al poner el widget, o después manteniéndolo apretado → configurar. Es un panel gris
+  translúcido con la portada, el título y el artista, y una barra de progreso con el tiempo
+  transcurrido y el que falta. Abajo van favorito, anterior, reproducir/pausar, siguiente y salida
+  de audio.
+  - La estrella marca o desmarca la canción en favoritos, igual que la de la notificación.
+  - Los auriculares abren el selector de salida de audio del sistema en Android 14 o más nuevo; en
+    versiones anteriores abren los ajustes de Bluetooth.
+  - Android no deja desenfocar el fondo de pantalla detrás de un widget: se ve a través, sin
+    desenfoque. Sobre fondos de pantalla muy claros el texto blanco se lee peor.
+  - La barra se mueve una vez por segundo solo mientras suena algo, hay un widget Cristal y la
+    pantalla está encendida.
+  - En widgets chicos se ocultan la barra (poca altura) o favorito, salida y ecualizador (poco
+    ancho).
+- Al abrir las **letras** de una canción que no tiene, se buscan solas en internet, sin tocar
+  "Buscar en línea": una vez por canción y solo si el archivo ya se leyó y no tiene letras
+  propias. Si no se encuentran o no hay conexión, queda el botón para reintentar.
 - Una sola vez (al instalar o actualizar) la app pone: historial **en lista**, etiquetas de
   calidad **con bits y kbps** y **formato visible** en las canciones de un álbum. Después podés
   cambiarlos en Ajustes y no se vuelven a pisar.
@@ -219,6 +236,10 @@ encima: no hay que desinstalar y se conservan los datos.
       reproductor (estilo "Oscuro") y el de descargas cambian de color.
 - [ ] Buscar letras en internet con una canción sonando: tienen que aparecer sin cortar la
       canción; al pasar a la siguiente (unos 15 s después) quedan guardadas en el archivo.
+- [ ] Abrir las letras de una canción sin letras: se buscan solas, sin tocar "Buscar en línea".
+- [ ] Widget "Cristal": ponerlo (o configurarlo) con el estilo Glass; ver que la barra y los
+      tiempos avanzan, que saltar en la canción desde la app mueve la barra, y probar la estrella,
+      anterior, pausa, siguiente y los auriculares. Achicarlo y agrandarlo.
 - [ ] Texto grande del sistema y pantalla horizontal.
 - [ ] Apariencia: cambiar entre xB, Mely y Personalizado; mover el selector de color; activar y
       desactivar cada opción; "Restablecer opciones de este tema".

@@ -28,6 +28,12 @@ class _Player extends BaseAudioHandler {
 
   @override
   Future<void> skipToPrevious() async => actions.add('previous');
+
+  @override
+  Future<dynamic> customAction(
+    String name, [
+    Map<String, dynamic>? extras,
+  ]) async => actions.add(name);
 }
 
 class _WidgetService extends PlayerWidgetService {
@@ -401,4 +407,40 @@ void main() {
       expect(player.actions, ['play', 'pause']);
     },
   );
+
+  // [Mornye Absolute Red] Estilo "Cristal" del widget del reproductor.
+  test('the Glass style gets the star, the duration and the position', () async {
+    final media = item('one').copyWith(duration: const Duration(minutes: 3));
+    player.mediaItem.add(media);
+    await settle();
+    // Without the notification's star (a station) there is nothing to love.
+    expect(updates.last['canFavorite'], isFalse);
+    player.playbackState.add(
+      PlaybackState(
+        updatePosition: const Duration(seconds: 42),
+        controls: const PlaybackNotification(
+          mornye: true,
+        ).withFavorite(media, true).controls(playing: false, item: media),
+      ),
+    );
+    await settle();
+    expect(updates.last['canFavorite'], isTrue);
+    expect(updates.last['favorite'], isTrue);
+    expect(updates.last['durationMs'], 180000);
+    expect(updates.last['positionMs'], 42000);
+    await service.initialize((_) async {});
+    expect(await nativeEvent('position', null), {
+      'positionMs': 42000,
+      'durationMs': 180000,
+    });
+  });
+
+  test('the Glass star toggles the favorite like the notification', () async {
+    player.mediaItem.add(item('one'));
+    await service.initialize(
+      (action) => PlayerWidgetService.control(player, action),
+    );
+    expect(await command('favorite'), isTrue);
+    expect(player.actions, [PlaybackNotification.favoriteAction]);
+  });
 }

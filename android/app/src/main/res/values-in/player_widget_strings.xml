@@ -13,4 +13,9 @@
     <string name="player_widget_save">Simpan widget</string>
     <string name="player_widget_customize">Pilih tampilan widget ini di layar utama.</string>
     <string name="player_widget_style">Gaya</string>
+    <!-- [Mornye Absolute Red] Estilo "Cristal" y sus botones de favorito y salida de audio. -->
+    <string name="player_widget_glass">Kaca</string>
+    <string name="player_widget_favorite">Favorit</string>
+    <string name="player_widget_unfavorite">Hapus dari favorit</string>
+    <string name="player_widget_output">Output audio</string>
 </resources>

@@ -269,6 +269,36 @@ class PlayerMetadataController extends ChangeNotifier {
     if (!_disposed && generation == _generation) notifyListeners();
   }
 
+  /// [Mornye Absolute Red] Generación de la canción que ya se buscó sola.
+  int? _autoSearchGeneration;
+
+  /// [Mornye Absolute Red] Busca las letras en internet sin tocar "Buscar en
+  /// línea": se llama al abrir el apartado de letras.
+  ///
+  /// Solo una vez por canción, y solo cuando ya se leyó su archivo y no tiene
+  /// letras propias (ni un `.lrc` al lado). Si no se encuentran o no hay
+  /// conexión, queda el botón para volver a intentar a mano. Devuelve si
+  /// buscó.
+  Future<bool> searchOnlineIfMissing() async {
+    if (_disposed ||
+        _loading ||
+        _probePending ||
+        _loadedPath == null ||
+        _searchingOnline ||
+        _autoSearchGeneration == _generation ||
+        _lyricsRaw.trim().isNotEmpty ||
+        !_lyrics.isEmpty ||
+        instrumental ||
+        _onlineSearchMissed ||
+        _onlineSearchFailed ||
+        !canSearchOnline) {
+      return false;
+    }
+    _autoSearchGeneration = _generation;
+    await searchOnline();
+    return true;
+  }
+
   PlayerLyricsEdit? beginLyricsEdit() {
     final item = _item;
     final source = this.source;

@@ -25,4 +25,18 @@
     <color name="widgetAccentContainer">@color/arRedContainer</color>
     <color name="widgetOnAccentContainer">@color/arPaper</color>
     <color name="widgetTrack">@color/arRedContainer</color>
+
+    <!-- [Mornye Absolute Red] Estilo "Cristal" del widget del reproductor: vidrio gris
+         translúcido (deja ver el fondo de pantalla), brillo arriba, borde claro y
+         texto e iconos blancos. -->
+    <color name="glassFill">#73767676</color>
+    <color name="glassSheen">#2EFFFFFF</color>
+    <color name="glassClear">#00FFFFFF</color>
+    <color name="glassEdge">#40FFFFFF</color>
+    <color name="glassText">#FFFFFFFF</color>
+    <color name="glassTextMuted">#B3FFFFFF</color>
+    <color name="glassIconMuted">#99FFFFFF</color>
+    <color name="glassTrack">#4DFFFFFF</color>
+    <color name="glassProgress">#E6FFFFFF</color>
+    <color name="glassShadow">#66000000</color>
 </resources>

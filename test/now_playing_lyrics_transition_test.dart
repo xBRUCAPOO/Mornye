@@ -177,6 +177,9 @@ void main() {
 
   NowPlayingScreen playerScreen() => NowPlayingScreen(
     metadataControllerFactory: () => PlayerMetadataController(
+      // [Mornye Absolute Red] Las letras vacías se buscan solas al abrirlas:
+      // sin red en la prueba.
+      fetchOnlineLyrics: (_) async => '',
       parseLyrics: (raw) {
         final completion = Completer<ParsedLyrics>();
         lyricsRequests.add((raw: raw, completion: completion));

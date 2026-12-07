@@ -104,6 +104,9 @@ void main() {
               metadataControllerFactory: () => PlayerMetadataController(
                 readMetadata: (_) async => const {},
                 parseLyrics: (raw) async => LyricsParser.parse(raw ?? ''),
+                // [Mornye Absolute Red] Las letras vacías se buscan solas al
+                // abrirlas: sin red en la prueba.
+                fetchOnlineLyrics: (_) async => '',
               ),
             ),
           ),

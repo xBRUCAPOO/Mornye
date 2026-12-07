@@ -13,4 +13,9 @@
     <string name="player_widget_save">Save widget</string>
     <string name="player_widget_customize">Choose how this widget looks on your home screen.</string>
     <string name="player_widget_style">Style</string>
+    <!-- [Mornye Absolute Red] Estilo "Cristal" y sus botones de favorito y salida de audio. -->
+    <string name="player_widget_glass">Glass</string>
+    <string name="player_widget_favorite">Favorite</string>
+    <string name="player_widget_unfavorite">Remove from favorites</string>
+    <string name="player_widget_output">Audio output</string>
 </resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [Mornye Absolute Red] Fondo del estilo "Cristal": gris translúcido, un brillo
+     que se apaga hacia abajo y un borde claro. Android no deja difuminar el fondo
+     de pantalla detrás de un widget, así que se ve a través sin desenfoque. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <solid android:color="@color/glassFill" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <gradient android:angle="270" android:startColor="@color/glassSheen" android:endColor="@color/glassClear" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <stroke android:width="1dp" android:color="@color/glassEdge" />
+        </shape>
+    </item>
+</layer-list>
