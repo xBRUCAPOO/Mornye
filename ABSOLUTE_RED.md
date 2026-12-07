@@ -16,10 +16,12 @@ Base exacta del código: commit `4907776908cbcc88063a94336c9ebc0bf5d05a0a`.
 - Botones, listas, ajustes, cabeceras, menú inferior y mini reproductor rediseñados.
 - Reproductor completo: portada enmarcada con esquinas rojas, glitch al cambiar de tema,
   barra de progreso roja propia y fondo con cuadrícula.
-- Karaoke: lo cantado en gris, la palabra actual en rojo y lo que falta en hueso.
-  Usa la misma sincronización palabra por palabra de Mornye.
+- Karaoke: lo cantado en gris, la palabra actual en el color del tema (rojo en xB) y lo que
+  falta en el color de texto. Funciona en los tres temas y usa la misma sincronización palabra
+  por palabra de Mornye.
 - Secuencia de arranque breve (se salta tocando la pantalla), líneas de barrido, grano y viñeta.
-- Icono, icono de notificación, pantalla de arranque nativa y widgets en negro y rojo.
+- Icono, icono de notificación y pantalla de arranque nativa en negro y rojo. Los widgets del
+  escritorio (estilo "Oscuro"/terminal) toman los colores del tema elegido.
 - Barras deslizables propias: **bloques** para el progreso de la canción y **regla** para volumen,
   ajustes y ecualizador.
 - Botones seleccionados con aro rojo, brillo y barrita; historial, etiquetas y "Audio info" en rojo.
@@ -46,9 +48,9 @@ permisos de Android ni el identificador `com.zarz.mornye`. No se agregaron depen
 | Fondo | negro `#0A0A0A` | azul muy oscuro, casi negro | negro con un velo del color elegido |
 | Color principal | rojo `#E01B1B` | azul `#020181` | el que elijas en el selector |
 | Estilo | terminal (aros, brillo, bloques) | componentes originales de Mornye, ambiente calmado | componentes originales de Mornye |
-| Títulos | Orbitron | Bilbo Swash Caps | Dosis |
-| Texto | Quantico / Cutive Mono | Nothing You Could Do | Space Grotesk |
-| Letras | Geist Pixel | Playwrite ID | Alexandria |
+| Títulos | Orbitron | Barlow | Dosis |
+| Texto | Quantico / Cutive Mono | Fredoka | Space Grotesk |
+| Letras | Geist Pixel | Caveat | Alexandria |
 
 - El `#020181` sobre un fondo casi negro casi no se lee como **texto**, por eso Mely lo usa para
   rellenos (botones, selección, indicadores) y una versión más clara del mismo azul para texto,
@@ -61,8 +63,11 @@ permisos de Android ni el identificador `com.zarz.mornye`. No se agregaron depen
   Pensado para teléfonos lentos.
 - Si elegís una fuente propia o la del sistema (Apariencia), esa fuente manda sobre las del tema.
 - El tema elegido y sus opciones se guardan aparte y **no** entran en la copia de seguridad de la app.
-- El icono de la app, el de notificaciones, la pantalla de arranque nativa y los widgets del
-  escritorio son recursos nativos de Android y **siguen en rojo** con cualquier tema.
+- El icono de la app, el de notificaciones y la pantalla de arranque nativa son recursos fijos de
+  Android y **siguen en rojo** con cualquier tema.
+- Los **widgets del escritorio** (reproductor con estilo "Oscuro" y descargas) se redibujan con
+  los colores del tema elegido cada vez que lo cambiás. Hasta abrir la app por primera vez después
+  de instalar, se ven en rojo.
 
 ---
 
@@ -126,9 +131,14 @@ git push -u origin absolute-red
 
 El workflow **Mornye Absolute Red** arranca solo. Puede tardar bastante la primera vez.
 
-- Job **Compilar APK ARM64**: si queda en verde, al pie de la ejecución aparece el artefacto
-  `Mornye-Absolute-Red-arm64`. Es un `.zip` que contiene `Mornye-Absolute-Red-arm64.apk`
-  y `SHA256SUMS.txt`.
+- Job **Compilar APK Android**: si queda en verde, al pie de la ejecución aparece el artefacto
+  `Mornye-Absolute-Red-android`. Es un `.zip` (hay que descomprimirlo antes de instalar) con:
+  - `Mornye-Absolute-Red-arm64.apk`: teléfonos de 64 bits (Moto G72, Samsung A56, la mayoría).
+  - `Mornye-Absolute-Red-arm32.apk`: teléfonos con Android de 32 bits (Redmi A3 y similares).
+    Si Android dice que la app "no es compatible", es este.
+  - `Mornye-Absolute-Red-universal.apk`: trae las dos; sirve en cualquiera pero pesa más. Es el
+    que conviene pasar a alguien que no sabe qué teléfono tiene.
+  - `SHA256SUMS.txt`.
 - Job **Compilar Windows x64**: artefacto `Mornye-Absolute-Red-windows-x64`, con el instalador
   (`...-setup.exe`), la versión portable (`...-portable.zip`) y `SHA256SUMS-windows.txt`.
 - Job **Analizar y testear**: si queda en rojo, no des la versión por buena. Copiá el registro
@@ -152,8 +162,8 @@ y al hacerlo se borran sus datos.
 3. Anotá tu carpeta de descargas. Si tenés música guardada en una carpeta interna de la app,
    copiala a otro lado.
 4. Desinstalá Mornye.
-5. Pasá `Mornye-Absolute-Red-arm64.apk` al teléfono y abrilo. Android te va a pedir permitir
-   "instalar apps desconocidas" para el explorador de archivos que uses.
+5. Pasá `Mornye-Absolute-Red-arm64.apk` (o el universal) al teléfono y abrilo. Android te va a
+   pedir permitir "instalar apps desconocidas" para el explorador de archivos que uses.
 6. Abrí la app, completá el inicio, restaurá la copia y volvé a elegir las carpetas si te lo pide.
 7. Después de restaurar, revisá que **buscar actualizaciones** siga apagado: la copia puede
    traer el valor del original.
@@ -167,6 +177,21 @@ la restauración podría no ser compatible: no borres la copia ni el APK origina
 
 Si ya tenés una versión anterior de Absolute Red firmada con la misma clave, instalá el APK nuevo
 encima: no hay que desinstalar y se conservan los datos.
+
+### Si Android no deja instalar
+
+- **"La app no es compatible con tu teléfono"**: el teléfono tiene Android de 32 bits (pasa en el
+  Redmi A3 y otros económicos). Usá `Mornye-Absolute-Red-arm32.apk` o el universal.
+- **"No se instaló la app" / "conflicto con un paquete existente"**: hay otro Mornye instalado (el
+  oficial de GitHub, F-Droid o la tienda, o una Absolute Red firmada con otra clave). Usan el mismo
+  identificador con otra firma: hay que hacer la copia de seguridad y desinstalarlo primero (ver
+  arriba).
+- **Samsung**: en *Ajustes → Seguridad y privacidad → Bloqueador automático* (Auto Blocker)
+  hay que apagarlo para instalar APK fuera de Galaxy Store / Play Store. También hay que permitir
+  "Instalar apps desconocidas" para la app desde la que se abre el APK (Mis archivos, Chrome...).
+- **Play Protect** puede avisar que la app es desconocida: "Más detalles → Instalar de todas
+  formas".
+- Si se descargó el artefacto de GitHub, es un `.zip`: hay que descomprimirlo y abrir el `.apk`.
 
 ### Instalar en Windows 10/11 (64 bits)
 
@@ -190,7 +215,10 @@ encima: no hay que desinstalar y se conservan los datos.
 - [ ] Búsqueda y descarga de un tema; pantalla de descargas.
 - [ ] Extensiones: instalar, activar, configurar.
 - [ ] Ecualizador y ajustes.
-- [ ] Widgets en el escritorio.
+- [ ] Widgets en el escritorio: cambiar de tema con la app abierta y ver que el widget del
+      reproductor (estilo "Oscuro") y el de descargas cambian de color.
+- [ ] Buscar letras en internet con una canción sonando: tienen que aparecer sin cortar la
+      canción; al pasar a la siguiente (unos 15 s después) quedan guardadas en el archivo.
 - [ ] Texto grande del sistema y pantalla horizontal.
 - [ ] Apariencia: cambiar entre xB, Mely y Personalizado; mover el selector de color; activar y
       desactivar cada opción; "Restablecer opciones de este tema".
@@ -216,8 +244,8 @@ encima: no hay que desinstalar y se conservan los datos.
 - Si **compartís el APK** con otras personas: publicá también el código modificado (por ejemplo,
   tu fork con la rama `absolute-red`), mantené los avisos y las licencias, y aclará que es una
   versión no oficial.
-- Orbitron, Cutive Mono, Quantico, Geist Pixel, Bilbo Swash Caps, Nothing You Could Do,
-  Playwrite ID, Dosis, Space Grotesk y Alexandria: SIL Open Font License 1.1
+- Orbitron, Cutive Mono, Quantico, Geist Pixel, Barlow, Fredoka, Caveat, Dosis, Space Grotesk y
+  Alexandria: SIL Open Font License 1.1
   (`assets/fonts/*-LICENSE.txt`).
 - El logo xB es de BRUCA.
 

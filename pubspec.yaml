@@ -217,9 +217,9 @@ flutter:
     - assets/fonts/GeistPixel-LICENSE.txt
     # [Mornye Absolute Red] Licencias OFL de las fuentes de los temas Mely y
     # Personalizado.
-    - assets/fonts/BilboSwashCaps-LICENSE.txt
-    - assets/fonts/NothingYouCouldDo-LICENSE.txt
-    - assets/fonts/PlaywriteID-LICENSE.txt
+    - assets/fonts/Barlow-LICENSE.txt
+    - assets/fonts/Fredoka-LICENSE.txt
+    - assets/fonts/Caveat-LICENSE.txt
     - assets/fonts/Dosis-LICENSE.txt
     - assets/fonts/SpaceGrotesk-LICENSE.txt
     - assets/fonts/Alexandria-LICENSE.txt
@@ -267,15 +267,20 @@ flutter:
         - asset: assets/fonts/GeistPixel-Variable.ttf
     # [Mornye Absolute Red] Fuentes de los temas Mely y Personalizado
     # (fonts.google.com): títulos, texto y letras de canciones.
-    - family: Bilbo Swash Caps
+    # [Mornye Absolute Red] Mely: Barlow (títulos), Fredoka (texto) y Caveat
+    # (letras). Barlow no es variable: van solo los grosores que usa el tema.
+    - family: Barlow
       fonts:
-        - asset: assets/fonts/BilboSwashCaps-Regular.ttf
-    - family: Nothing You Could Do
+        - asset: assets/fonts/Barlow-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Barlow-Bold.ttf
+          weight: 700
+    - family: Fredoka
       fonts:
-        - asset: assets/fonts/NothingYouCouldDo-Regular.ttf
-    - family: Playwrite ID
+        - asset: assets/fonts/Fredoka-Variable.ttf
+    - family: Caveat
       fonts:
-        - asset: assets/fonts/PlaywriteID-Variable.ttf
+        - asset: assets/fonts/Caveat-Variable.ttf
     - family: Dosis
       fonts:
         - asset: assets/fonts/Dosis-Variable.ttf

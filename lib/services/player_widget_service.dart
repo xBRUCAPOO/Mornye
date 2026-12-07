@@ -242,6 +242,27 @@ class PlayerWidgetService {
     return _writes;
   }
 
+  /// [Mornye Absolute Red] Último juego de colores mandado a los widgets.
+  String? _lastThemeColors;
+
+  /// [Mornye Absolute Red] Manda a los widgets del escritorio los colores del
+  /// tema elegido (xB, Mely o Personalizado) para que se redibujen con ellos.
+  /// Solo viaja por el canal cuando los colores cambian. En escritorio y en
+  /// los tests no hay widgets: se ignora.
+  Future<void> publishThemeColors(Map<String, int> colors) async {
+    final key = jsonEncode(colors);
+    if (key == _lastThemeColors) return;
+    _lastThemeColors = key;
+    try {
+      await _channel.invokeMethod<void>('arTheme', colors);
+    } on MissingPluginException {
+      // Solo Android dibuja estos widgets.
+    } on PlatformException catch (error) {
+      _lastThemeColors = null;
+      _log.w('Widget theme update failed: ${error.code}');
+    }
+  }
+
   static Future<void> control(AudioHandler handler, String command) async {
     switch (command) {
       case 'play':

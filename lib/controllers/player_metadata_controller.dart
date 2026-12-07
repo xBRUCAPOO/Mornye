@@ -89,6 +89,12 @@ class PlayerMetadataController extends ChangeNotifier {
        _parseLyrics = parseLyrics ?? LyricsParser.parseAsyncNative,
        _fetchOnline = fetchOnlineLyrics ?? _fetchOnlineLyrics,
        _saveOnline = saveOnlineLyrics ?? persistPlayerLyrics,
+       // [Mornye Absolute Red] Las letras encontradas en internet se guardan
+       // en el archivo cuando la canción deja de sonar (ver
+       // DeferredPlayerLyrics): escribirlo mientras suena cortaba la
+       // reproducción. Un guardador inyectado (tests) se usa tal cual.
+       _saveFetchedOnline =
+           saveOnlineLyrics ?? DeferredPlayerLyrics.instance.save,
        _metadataEvents = metadataEvents ?? SourceMetadataEvents.instance,
        _sidecar = sidecar ?? const LyricsSidecarStore(),
        _lrcFile = lrcFile ?? const LyricsSidecarStore(extension: lrcExtension) {
@@ -127,6 +133,9 @@ class PlayerMetadataController extends ChangeNotifier {
   final Future<ParsedLyrics> Function(String?) _parseLyrics;
   final OnlineLyricsFetcher _fetchOnline;
   final OnlineLyricsSaver _saveOnline;
+
+  /// [Mornye Absolute Red] Guardado de las letras de la búsqueda online.
+  final OnlineLyricsSaver _saveFetchedOnline;
   final SourceMetadataEvents _metadataEvents;
   final LyricsSidecarStore _sidecar;
 
@@ -245,7 +254,7 @@ class PlayerMetadataController extends ChangeNotifier {
 
     _savingLyricsSources.add(source);
     try {
-      await _saveOnline(source, raw);
+      await _saveFetchedOnline(source, raw);
       await _metadataEvents.publish(source);
       if (_disposed || generation != _generation) return;
       _metadata = Map.unmodifiable({...?_metadata, 'lyrics': raw});

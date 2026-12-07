@@ -9,7 +9,8 @@
         android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="16dp">
         <FrameLayout android:layout_width="56dp" android:layout_height="56dp">
             <ImageView android:id="@+id/widget_ring" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:src="@drawable/widget_disc_tonal" android:importantForAccessibility="no" />
+                android:src="@drawable/widget_disc_tonal" android:tint="@color/arRedLine"
+                android:importantForAccessibility="no" />
             <ImageView android:id="@+id/widget_icon" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
                 android:src="@drawable/ic_widget_download" android:tint="@color/widgetOnAccentContainer" android:importantForAccessibility="no" />
             <TextView android:id="@+id/widget_percent" android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -39,17 +40,27 @@
                 android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitStart" android:layout_marginTop="3dp"
                 android:visibility="gone" />
         </LinearLayout>
-        <TextView android:id="@+id/widget_queue" android:layout_width="wrap_content" android:layout_height="32dp"
-            android:layout_marginStart="10dp" android:background="@drawable/widget_ar_chip" android:fontFamily="sans-serif-medium" android:gravity="center"
-            android:includeFontPadding="false" android:paddingStart="12dp" android:paddingEnd="12dp"
-            android:textColor="@color/widgetOnAccentContainer" android:textSize="13sp" android:visibility="gone" />
-        <!-- [Mornye Absolute Red] Mismo texto dibujado en Quantico. -->
-        <ImageView android:id="@+id/widget_queue_image" android:layout_width="wrap_content"
-            android:layout_height="32dp" android:layout_marginStart="10dp" android:scaleType="center"
-            android:background="@drawable/widget_ar_chip" android:paddingStart="12dp" android:paddingEnd="12dp"
-            android:visibility="gone" />
+        <!-- [Mornye Absolute Red] Etiqueta de la cola. El borde va en una imagen aparte
+             (widget_queue_chip) porque un widget no puede teñir el fondo de una vista;
+             así toma el color del tema de la app. -->
+        <FrameLayout android:id="@+id/widget_queue_box" android:layout_width="wrap_content" android:layout_height="32dp"
+            android:layout_marginStart="10dp" android:visibility="gone">
+            <ImageView android:id="@+id/widget_queue_chip" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:scaleType="fitXY" android:src="@drawable/widget_ar_chip" android:tint="@color/widgetAccent"
+            android:importantForAccessibility="no" />
+            <TextView android:id="@+id/widget_queue" android:layout_width="wrap_content" android:layout_height="32dp"
+                android:fontFamily="sans-serif-medium" android:gravity="center"
+                android:includeFontPadding="false" android:paddingStart="12dp" android:paddingEnd="12dp"
+                android:textColor="@color/widgetOnAccentContainer" android:textSize="13sp" android:visibility="gone" />
+            <!-- [Mornye Absolute Red] Mismo texto dibujado en Quantico. -->
+            <ImageView android:id="@+id/widget_queue_image" android:layout_width="wrap_content"
+                android:layout_height="32dp" android:scaleType="center"
+                android:paddingStart="12dp" android:paddingEnd="12dp"
+                android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
-    <!-- [Mornye Absolute Red] Marco rojo de panel terminal. -->
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="fitXY" android:src="@drawable/widget_ar_frame" android:importantForAccessibility="no" />
+    <!-- [Mornye Absolute Red] Marco de panel terminal; el código lo tiñe con el color del tema. -->
+    <ImageView android:id="@+id/widget_frame" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:src="@drawable/widget_ar_frame" android:tint="@color/widgetAccent"
+        android:importantForAccessibility="no" />
 </FrameLayout>

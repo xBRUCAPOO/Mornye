@@ -371,10 +371,11 @@ class _WordHighlightedLyricLineState
             widget.line.text,
             textAlign: widget.textAlign,
             // [Mornye Absolute Red] Sin tiempos por palabra, la línea actual
-            // completa va en rojo.
+            // completa va en el color del tema (rojo en xB). Con Mely o
+            // Personalizado se usa la tinta legible del tema (accentText).
             style: style.copyWith(
-              color: context.isAbsoluteRed
-                  ? widget.colorScheme.primary
+              color: context.isArThemed
+                  ? context.arColors.accentText
                   : widget.colorScheme.onSurface,
             ),
             maxLines: widget.maxLines,
@@ -420,16 +421,19 @@ class _WordHighlightedLyricLineState
   }) {
     final mornye = context.isMornye;
     // [Mornye Absolute Red] Karaoke de tres estados: la palabra que se canta
-    // se barre en rojo, las que faltan van en blanco hueso y las ya cantadas
-    // pasan a gris. La sincronización es la original.
-    final absoluteRed = context.isAbsoluteRed;
-    final highlightedColor = absoluteRed
-        ? widget.colorScheme.primary
+    // se barre en el color del tema, las que faltan van en el color de texto
+    // y las ya cantadas pasan a gris. La sincronización es la original.
+    // Vale para los tres temas (xB, Mely y Personalizado): los colores salen
+    // de arColors, así que en xB siguen siendo rojo, hueso y gris.
+    final arThemed = context.isArThemed;
+    final arColors = context.arColors;
+    final highlightedColor = arThemed
+        ? arColors.accentText
         : widget.colorScheme.onSurface;
     final pendingColor = mornye
         ? Colors.white.withValues(alpha: 0.4)
-        : absoluteRed
-        ? widget.colorScheme.onSurface
+        : arThemed
+        ? arColors.text
         : widget.colorScheme.onSurfaceVariant.withValues(alpha: 0.6);
     return _SweepingTimedLyricText(
       segments: [for (final word in words) word.text],
@@ -445,7 +449,7 @@ class _WordHighlightedLyricLineState
       textAlign: textAlign ?? widget.textAlign,
       pendingColor: pendingColor,
       highlightedColor: highlightedColor,
-      pastColor: absoluteRed ? AbsoluteRedPalette.lyricPast : null,
+      pastColor: arThemed ? arColors.lyricPast : null,
       semanticsLabel: text,
       // Sung words rise in both styles; the glow behind held words belongs
       // to Mornye's look. Each risen word paints the line again on every

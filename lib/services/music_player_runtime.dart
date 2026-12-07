@@ -47,6 +47,7 @@ import 'package:mornye/services/platform_bridge.dart';
 import 'package:mornye/services/playback_deck.dart';
 import 'package:mornye/services/playback_notification.dart';
 import 'package:mornye/services/playback_output_volume.dart';
+import 'package:mornye/services/player_lyrics_persistence.dart';
 import 'package:mornye/services/player_widget_service.dart';
 import 'package:mornye/services/remote_media_session.dart';
 import 'package:mornye/services/remote_playback.dart';
@@ -794,6 +795,9 @@ class MusicPlayerRuntime {
       if (dependencies.isAndroid || dependencies.isIOS) {
         PlayerWidgetService.instance.bind(handler);
       }
+      // [Mornye Absolute Red] Las letras encontradas en internet esperan a que
+      // la canción deje de sonar para guardarse en su archivo.
+      DeferredPlayerLyrics.instance.bind(handler);
       // Desktop presence goes through the Rust IPC client instead of the SDK.
       if (dependencies.isAndroid || dependencies.isIOS || isDesktopPlatform) {
         DiscordPresenceService.instance.bind(handler);

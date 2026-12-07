@@ -209,14 +209,16 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             val compact = isCompact(width, height)
             // Over a full-bleed cover the text sits on a dark scrim.
             val overCover = compact && hasCover
+            // [Mornye Absolute Red] Con el estilo terminal, el título va en el
+            // color de texto del tema de la app (ver ArWidgetTheme).
             val titleColor = when {
-                ar -> context.getColor(R.color.arPaper)
+                ar -> colors.onContainer
                 overCover -> Color.WHITE
                 else -> colors.onContainer
             }
-            // [Mornye Absolute Red] El artista va en rojo.
+            // [Mornye Absolute Red] El artista va en el color del tema (rojo en xB).
             val artistColor = when {
-                ar -> context.getColor(R.color.arRed)
+                ar -> colors.primary
                 overCover -> 0xd9ffffff.toInt()
                 else -> colors.onContainerVariant
             }
@@ -273,6 +275,9 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             )
             views.setInt(R.id.player_widget_background, "setColorFilter", colors.container)
             views.setViewVisibility(R.id.player_widget_frame, if (ar) View.VISIBLE else View.GONE)
+            // [Mornye Absolute Red] El marco es una máscara blanca: se tiñe con
+            // el color del tema de la app.
+            if (ar) views.setInt(R.id.player_widget_frame, "setColorFilter", colors.primary)
             setText(context, views, state, theme, showArtist, width, height, cover != null, ownedBitmaps)
             val artBitmap = when {
                 compact -> filledCover(context, cover, width, height, density, corner, colors)
@@ -290,9 +295,10 @@ class PlayerWidgetProvider : AppWidgetProvider() {
                     "next" -> state.optBoolean("canNext")
                     else -> true
                 }
-                // [Mornye Absolute Red] Los botones terminal ya traen sus
-                // colores; un filtro transparente (0) no los altera.
-                views.setInt(shape, "setColorFilter", if (ar) 0 else fill)
+                // [Mornye Absolute Red] Los botones terminal son máscaras
+                // blancas: el filtro los tiñe con el color del tema (aro del
+                // botón principal = acento, anterior/siguiente = línea).
+                views.setInt(shape, "setColorFilter", fill)
                 views.setImageViewResource(icon, iconRes)
                 views.setInt(icon, "setColorFilter", tint)
                 // A widget may set a view's alpha only from Android 12; before
@@ -376,18 +382,25 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             )
         }
 
-        /** [Mornye Absolute Red] Negro dominante, iconos rojos y texto hueso, sacados de colors.xml. */
-        private fun absoluteRedPalette(context: Context) = Palette(
-            container = context.getColor(R.color.arBlack),
-            onContainer = context.getColor(R.color.arPaper),
-            onContainerVariant = context.getColor(R.color.arPaperMuted),
-            // Aro del botón principal y su icono, en rojo.
-            primary = context.getColor(R.color.arRed),
-            onPrimary = context.getColor(R.color.arRed),
-            // Aro tenue de anterior/siguiente y su icono hueso.
-            tonal = context.getColor(R.color.arRedLine),
-            onTonal = context.getColor(R.color.arPaper),
-        )
+        /**
+         * [Mornye Absolute Red] Paleta del estilo terminal con los colores del
+         * tema elegido en la app (xB, Mely o Personalizado). Sin datos de la
+         * app quedan los de colors.xml (negro, rojo y hueso).
+         */
+        private fun absoluteRedPalette(context: Context): Palette {
+            val theme = ArWidgetTheme.colors(context)
+            return Palette(
+                container = theme.background,
+                onContainer = theme.text,
+                onContainerVariant = theme.textMuted,
+                // Aro del botón principal y su icono, en el color del tema.
+                primary = theme.accent,
+                onPrimary = theme.accent,
+                // Aro tenue de anterior/siguiente y su icono en color de texto.
+                tonal = theme.line,
+                onTonal = theme.text,
+            )
+        }
 
         private fun tonalPalette(seed: Int, dark: Boolean): Palette {
             val hsl = FloatArray(3)
@@ -432,7 +445,7 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             return result
         }
 
-        /** [Mornye Absolute Red] Portada casi recta con borde rojo. */
+        /** [Mornye Absolute Red] Portada casi recta con borde del color del tema. */
         private fun terminalCover(context: Context, source: Bitmap): Bitmap {
             val size = minOf(source.width, source.height, 256).coerceAtLeast(1)
             val scaled = if (source.width == size && source.height == size) {
@@ -456,11 +469,13 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             val result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(result)
             val radius = size * 0.04f
+            // [Mornye Absolute Red] Superficie y nota en los colores del tema.
+            val theme = ArWidgetTheme.colors(context)
             canvas.drawRoundRect(0f, 0f, size.toFloat(), size.toFloat(), radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = context.getColor(R.color.arSurface)
+                color = theme.surface
             })
             val icon = context.getDrawable(R.drawable.ic_widget_music)!!.mutate()
-            icon.setTint(context.getColor(R.color.arRed))
+            icon.setTint(theme.accent)
             icon.setBounds(88, 88, 168, 168)
             icon.draw(canvas)
             terminalBorder(context, canvas, size, radius)
@@ -473,7 +488,8 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             canvas.drawRoundRect(inset, inset, size - inset, size - inset, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE
                 strokeWidth = stroke
-                color = context.getColor(R.color.arRed)
+                // [Mornye Absolute Red] Borde de la portada en el color del tema.
+                color = ArWidgetTheme.colors(context).accent
             })
         }
 
@@ -612,6 +628,26 @@ object PlayerWidgetBridge : FlutterEngine.EngineLifecycleListener {
                                 main.post { result.success(null) }
                             } catch (error: Exception) {
                                 main.post { result.error("widget_update", error.message, null) }
+                            }
+                        }
+                    }
+                    // [Mornye Absolute Red] La app manda los colores de su tema
+                    // (xB, Mely o Personalizado); si cambiaron, se redibujan los
+                    // widgets del reproductor y de descargas.
+                    "arTheme" -> {
+                        val data = call.arguments as? Map<*, *>
+                        if (data == null) { result.error("bad_theme", "Missing theme colors", null); return@setMethodCallHandler }
+                        worker.execute {
+                            try {
+                                if (ArWidgetTheme.save(app, data)) {
+                                    if (PlayerWidgetProvider.installedCount(app) > 0) {
+                                        PlayerWidgetProvider.update(app)
+                                    }
+                                    DownloadQueueWidgetProvider.refresh(app)
+                                }
+                                main.post { result.success(null) }
+                            } catch (error: Exception) {
+                                main.post { result.error("widget_theme", error.message, null) }
                             }
                         }
                     }

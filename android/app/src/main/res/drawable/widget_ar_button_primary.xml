@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- [Mornye Absolute Red] Botón de reproducir en pausa: aro rojo con halo. -->
+<!-- [Mornye Absolute Red] Botón de reproducir en pausa: aro con halo.
+     Es máscara blanca (con transparencias): el proveedor la tiñe con el color del tema de la app. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Halo: franja exterior de 3dp al 25 %. -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/arRedGlow" />
+            <solid android:color="@android:color/transparent" />
             <corners android:radius="11dp" />
+            <stroke android:width="3dp" android:color="@color/arIconMaskGlow" />
         </shape>
     </item>
+    <!-- Aro: el interior queda transparente y se ve el fondo del widget. -->
     <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp">
         <shape android:shape="rectangle">
-            <solid android:color="@color/arBlack" />
+            <solid android:color="@android:color/transparent" />
             <corners android:radius="8dp" />
-            <stroke android:width="2dp" android:color="@color/arRed" />
+            <stroke android:width="2dp" android:color="@color/arIconMask" />
         </shape>
     </item>
 </layer-list>

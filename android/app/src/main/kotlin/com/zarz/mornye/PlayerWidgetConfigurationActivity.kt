@@ -77,6 +77,14 @@ class PlayerWidgetConfigurationActivity : Activity() {
         artist.setOnCheckedChangeListener { _, checked -> showArtist = checked; refresh() }
         findViewById<View>(R.id.config_artist_row).setOnClickListener { artist.toggle() }
 
+        // [Mornye Absolute Red] El botón "Guardar" usa la máscara blanca del
+        // botón del widget: se tiñe (aro, halo y texto) con el color del tema
+        // elegido en la app.
+        val accent = ArWidgetTheme.colors(this).accent
+        findViewById<TextView>(R.id.config_save).apply {
+            background = background?.mutate()?.apply { setTint(accent) }
+            setTextColor(accent)
+        }
         findViewById<View>(R.id.config_save).setOnClickListener {
             prefs.edit().putString("theme_$widgetId", theme).putBoolean("artist_$widgetId", showArtist).apply()
             val app = applicationContext
@@ -152,10 +160,12 @@ class PlayerWidgetConfigurationActivity : Activity() {
     /** Selection morphs the swatch from a rounded square to a rounder, outlined one. */
     private fun select(tile: LinearLayout, selected: Boolean) {
         val swatch = tile.getChildAt(0)
-        val accent = getColor(R.color.widgetAccent)
+        // [Mornye Absolute Red] La selección se marca con el color del tema.
+        val accent = ArWidgetTheme.colors(this).accent
         swatch.background = GradientDrawable().apply {
             setColor(swatch.tag as Int)
-            // [Mornye Absolute Red] Casi recto; la selección se marca con el aro rojo.
+            // [Mornye Absolute Red] Casi recto; la selección se marca con el aro
+            // del color del tema.
             cornerRadius = dp(8).toFloat()
             setStroke(dp(if (selected) 2 else 1), if (selected) accent else getColor(R.color.widgetTrack))
         }

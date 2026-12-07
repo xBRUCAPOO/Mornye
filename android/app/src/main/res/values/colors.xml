@@ -11,6 +11,9 @@
     <color name="arRedLine">#7A2A2A</color>
     <color name="arRedGlow">#40E01B1B</color>
     <color name="arIconMask">#FFFFFF</color>
+    <!-- [Mornye Absolute Red] Máscara al 25 % para el halo de los botones del widget
+         (el código la tiñe con el color del tema, igual que arIconMask). -->
+    <color name="arIconMaskGlow">#40FFFFFF</color>
 
     <color name="ic_launcher_background">#0A0A0A</color>
     <!-- [Mornye Absolute Red] Roles de los widgets del escritorio: fondo negro y acento rojo. -->

@@ -121,6 +121,21 @@ class DownloadQueueWidgetProvider : AppWidgetProvider() {
             }
         }
 
+        /**
+         * [Mornye Absolute Red] Redibuja los widgets de descargas con el último
+         * estado guardado; se usa cuando cambia el tema de la app.
+         */
+        fun refresh(context: Context) {
+            val app = context.applicationContext
+            widgetExecutor.execute {
+                val manager = AppWidgetManager.getInstance(app)
+                val ids = manager.getAppWidgetIds(
+                    ComponentName(app, DownloadQueueWidgetProvider::class.java)
+                )
+                if (ids.isNotEmpty()) render(app, manager, ids)
+            }
+        }
+
         private fun widgetPreferences(context: Context) =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -158,9 +173,21 @@ class DownloadQueueWidgetProvider : AppWidgetProvider() {
                 val texts = mutableListOf<Bitmap>()
                 val showQueue = queued > 1 && (large || width >= 260)
                 val room = if (large) width - 32 else width - 96 - (if (showQueue) 72 else 0)
-                val primary = color(context, R.color.widgetTextPrimary)
-                val secondary = color(context, R.color.widgetTextSecondary)
-                val onChip = color(context, R.color.widgetOnAccentContainer)
+                // [Mornye Absolute Red] Colores del tema elegido en la app (xB,
+                // Mely o Personalizado); ver ArWidgetTheme.
+                val theme = ArWidgetTheme.colors(context)
+                val primary = theme.text
+                val secondary = theme.textMuted
+                val onChip = theme.text
+                // Fondo, marco y etiquetas son máscaras blancas: se tiñen acá.
+                views.setInt(R.id.widget_background, "setColorFilter", theme.background)
+                views.setInt(R.id.widget_frame, "setColorFilter", theme.accent)
+                views.setInt(R.id.widget_icon, "setColorFilter", onChip)
+                if (large) {
+                    views.setInt(R.id.widget_status_chip, "setColorFilter", theme.accent)
+                } else {
+                    views.setInt(R.id.widget_queue_chip, "setColorFilter", theme.accent)
+                }
                 fun line(textId: Int, imageId: Int, text: String, sp: Float, tint: Int, bold: Boolean, max: Int) {
                     if (text.isEmpty()) {
                         ArWidgetText.hide(views, textId, imageId)
@@ -192,7 +219,7 @@ class DownloadQueueWidgetProvider : AppWidgetProvider() {
                 line(
                     R.id.widget_percent, R.id.widget_percent_image, percentText,
                     if (large) 44f else 15f,
-                    if (large) color(context, R.color.widgetAccent) else onChip,
+                    if (large) theme.accent else onChip,
                     true, if (large) room else 48,
                 )
                 line(
@@ -200,6 +227,11 @@ class DownloadQueueWidgetProvider : AppWidgetProvider() {
                     if (showQueue) context.getString(R.string.download_widget_queue, queued) else "",
                     13f, if (large) secondary else onChip, false, 90,
                 )
+                // [Mornye Absolute Red] En el diseño chico, la etiqueta de la cola
+                // (con su borde) se muestra solo si hay cola.
+                if (!large) {
+                    views.setViewVisibility(R.id.widget_queue_box, if (showQueue) View.VISIBLE else View.GONE)
+                }
 
                 var bitmap: Bitmap? = null
                 if (large) {
@@ -212,16 +244,22 @@ class DownloadQueueWidgetProvider : AppWidgetProvider() {
                     )
                     views.setViewVisibility(R.id.widget_wave, if (running) View.VISIBLE else View.GONE)
                     if (running) {
-                        bitmap = wavyBar(context, width - 32, percent)
+                        bitmap = wavyBar(context, width - 32, percent, theme)
                         views.setImageViewBitmap(R.id.widget_wave, bitmap)
                     }
                 } else {
                     views.setViewVisibility(R.id.widget_icon, if (determinate) View.GONE else View.VISIBLE)
                     if (running) {
-                        bitmap = wavyRing(context, percent)
+                        bitmap = wavyRing(context, percent, theme)
                         views.setImageViewBitmap(R.id.widget_ring, bitmap)
+                        // [Mornye Absolute Red] El anillo dibujado ya trae sus
+                        // colores: un filtro transparente (0) no lo altera.
+                        views.setInt(R.id.widget_ring, "setColorFilter", 0)
                     } else {
                         views.setImageViewResource(R.id.widget_ring, R.drawable.widget_disc_tonal)
+                        // [Mornye Absolute Red] Aro del disco en reposo (máscara
+                        // blanca) en el color de línea del tema.
+                        views.setInt(R.id.widget_ring, "setColorFilter", theme.line)
                     }
                 }
                 views.setOnClickPendingIntent(R.id.widget_root, launch)
@@ -231,13 +269,11 @@ class DownloadQueueWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun color(context: Context, id: Int) = context.getColor(id)
-
         /**
          * Material 3 Expressive linear indicator: a wavy active track, a gap,
          * the flat remaining track and a stop dot. -1 draws an empty track.
          */
-        private fun wavyBar(context: Context, widthDp: Int, percent: Int): Bitmap {
+        private fun wavyBar(context: Context, widthDp: Int, percent: Int, theme: ArWidgetTheme.Colors): Bitmap {
             val density = context.resources.displayMetrics.density
             val w = (widthDp.coerceIn(120, 600) * density).toInt()
             val h = (16 * density).toInt()
@@ -265,30 +301,32 @@ class DownloadQueueWidgetProvider : AppWidgetProvider() {
                         lineTo(x, mid + amplitude * sin(2 * PI * (x - start) / wavelength).toFloat())
                     }
                 }
-                paint.color = color(context, R.color.widgetAccent)
+                // [Mornye Absolute Red] Progreso en el color del tema.
+                paint.color = theme.accent
                 canvas.drawPath(path, paint)
             }
             val trackStart = if (percent > 0) split + gap else start
             if (trackStart < end) {
-                paint.color = color(context, R.color.widgetTrack)
+                paint.color = theme.lineSoft
                 canvas.drawLine(trackStart, mid, end, mid, paint)
                 paint.style = Paint.Style.FILL
-                paint.color = color(context, R.color.widgetAccent)
+                paint.color = theme.accent
                 canvas.drawCircle(end, mid, stroke / 2, paint)
             }
             return bitmap
         }
 
         /** Circular counterpart on a tonal disc; the active arc ripples around it. */
-        private fun wavyRing(context: Context, percent: Int): Bitmap {
+        private fun wavyRing(context: Context, percent: Int, theme: ArWidgetTheme.Colors): Bitmap {
             val density = context.resources.displayMetrics.density
             val size = (56 * density).toInt()
             val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
             val c = size / 2f
-            // [Mornye Absolute Red] Disco negro: el rojo queda para el progreso.
+            // [Mornye Absolute Red] Disco del color de fondo del tema: el color
+            // de acento queda para el progreso.
             canvas.drawCircle(c, c, c, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = color(context, R.color.arBlack)
+                color = theme.background
             })
             val stroke = 3.5f * density
             val radius = c - 6 * density
@@ -301,7 +339,7 @@ class DownloadQueueWidgetProvider : AppWidgetProvider() {
             val gap = if (percent in 1..99) 14f else 0f
             val oval = RectF(c - radius, c - radius, c + radius, c + radius)
             if (sweep < 360f) {
-                paint.color = color(context, R.color.widgetOnAccentContainer) and 0x00ffffff or (0x33 shl 24)
+                paint.color = theme.text and 0x00ffffff or (0x33 shl 24)
                 canvas.drawArc(oval, -90f + sweep + gap / 2, (360f - sweep - gap).coerceAtLeast(0f), false, paint)
             }
             if (sweep > 0f) {
@@ -316,7 +354,7 @@ class DownloadQueueWidgetProvider : AppWidgetProvider() {
                     if (angle == 0f) path.moveTo(x, y) else path.lineTo(x, y)
                     angle += 2f
                 }
-                paint.color = color(context, R.color.widgetAccent)
+                paint.color = theme.accent
                 canvas.drawPath(path, paint)
             }
             return bitmap

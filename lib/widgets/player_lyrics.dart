@@ -1306,17 +1306,19 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
               final isActive = _activeLines.contains(index);
               final isPast = index < active;
 
-              // [Mornye Absolute Red] Línea actual en rojo, pasadas en gris y
-              // futuras en blanco hueso.
-              final absoluteRed = context.isAbsoluteRed;
+              // [Mornye Absolute Red] Línea actual en el color del tema (rojo
+              // en xB), pasadas en gris y futuras en el color de texto. Vale
+              // para los tres temas: los colores salen de arColors.
+              final arThemed = context.isArThemed;
+              final arColors = context.arColors;
               final color = mornye
                   ? Colors.white
-                  : absoluteRed
+                  : arThemed
                   ? (isActive
-                        ? widget.colorScheme.primary
+                        ? arColors.accentText
                         : isPast
-                        ? AbsoluteRedPalette.lyricPast
-                        : widget.colorScheme.onSurface)
+                        ? arColors.lyricPast
+                        : arColors.text)
                   : isActive
                   ? widget.colorScheme.onSurface
                   : isPast
@@ -1501,11 +1503,12 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
                         opacity: mornye
                             ? (isActive || highContrast ? 1 : 0.48)
                             // [Mornye Absolute Red] El gris ya marca lo
-                            // cantado: no se atenúa además tanto.
+                            // cantado: no se atenúa además tanto (en los
+                            // tres temas).
                             : (isActive
                                   ? 1.0
                                   : (isPast
-                                        ? (absoluteRed ? 0.9 : 0.55)
+                                        ? (arThemed ? 0.9 : 0.55)
                                         : 0.85)),
                         duration: motion,
                         // A word-timed line brightens at once for the same

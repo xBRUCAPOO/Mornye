@@ -172,16 +172,17 @@ void main() {
         yield LicenseEntryWithLineBreaks(const [
           'Geist Pixel',
         ], await rootBundle.loadString('assets/fonts/GeistPixel-LICENSE.txt'));
-        // [Mornye Absolute Red] Licencias de las fuentes de Mely y Personalizado.
+        // [Mornye Absolute Red] Licencias de las fuentes de Mely (Barlow,
+        // Fredoka y Caveat) y de Personalizado.
         yield LicenseEntryWithLineBreaks(const [
-          'Bilbo Swash Caps',
-        ], await rootBundle.loadString('assets/fonts/BilboSwashCaps-LICENSE.txt'));
+          'Barlow',
+        ], await rootBundle.loadString('assets/fonts/Barlow-LICENSE.txt'));
         yield LicenseEntryWithLineBreaks(const [
-          'Nothing You Could Do',
-        ], await rootBundle.loadString('assets/fonts/NothingYouCouldDo-LICENSE.txt'));
+          'Fredoka',
+        ], await rootBundle.loadString('assets/fonts/Fredoka-LICENSE.txt'));
         yield LicenseEntryWithLineBreaks(const [
-          'Playwrite ID',
-        ], await rootBundle.loadString('assets/fonts/PlaywriteID-LICENSE.txt'));
+          'Caveat',
+        ], await rootBundle.loadString('assets/fonts/Caveat-LICENSE.txt'));
         yield LicenseEntryWithLineBreaks(const [
           'Dosis',
         ], await rootBundle.loadString('assets/fonts/Dosis-LICENSE.txt'));

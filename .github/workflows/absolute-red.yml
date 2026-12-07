@@ -1,7 +1,8 @@
-# [Mornye Absolute Red] Compila y firma el APK ARM64 en GitHub Actions, y
+# [Mornye Absolute Red] Compila y firma los APK de Android en GitHub Actions, y
 # compila la versión de Windows x64 (instalador y portable).
 # Sigue los mismos pasos que los jobs de Android y Windows de release.yml (repo
-# oficial); Android sin Discord SDK (variante "lite") y solo para arm64-v8a.
+# oficial); Android sin Discord SDK (variante "lite") para arm64-v8a (64 bits)
+# y armeabi-v7a (32 bits), más un APK universal con las dos.
 #
 # Se ejecuta solo al subir cambios a la rama "absolute-red" (así no dispara el CI
 # oficial, que corre sobre "main").
@@ -64,11 +65,13 @@ jobs:
         run: flutter test
 
   apk:
-    name: Compilar APK ARM64
+    name: Compilar APK Android
     runs-on: ubuntu-latest
     env:
       MORNYE_DISCORD_SDK: "0"
-      MORNYE_RUST_ANDROID_ABIS: arm64-v8a
+      # [Mornye Absolute Red] También 32 bits: teléfonos como el Redmi A3 traen
+      # un Android de 32 bits y rechazaban el APK solo de 64 ("no compatible").
+      MORNYE_RUST_ANDROID_ABIS: arm64-v8a,armeabi-v7a
     steps:
       # Falla enseguida (y no a los 40 minutos) si falta la clave de firma.
       - name: Comprobar los secretos de firma
@@ -161,35 +164,46 @@ jobs:
 
           build_tools="$ANDROID_HOME/build-tools/37.0.0"
           mkdir -p dist
-          apk=dist/Mornye-Absolute-Red-arm64.apk
-          "$build_tools/apksigner" sign \
-            --ks "$signing_dir/release.jks" \
-            --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass env:KEYSTORE_PASSWORD \
-            --key-pass env:KEY_PASSWORD \
-            --v4-signing-enabled false \
-            --out "$apk" build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          # [Mornye Absolute Red] Tres APK con la misma firma:
+          #   arm64     -> teléfonos de 64 bits (Moto G72, Samsung A56, la mayoría)
+          #   arm32     -> teléfonos con Android de 32 bits (Redmi A3 y similares)
+          #   universal -> trae las dos; sirve en cualquiera, pero pesa más
+          for target in arm64:app-arm64-v8a-release.apk:arm64-v8a \
+                        arm32:app-armeabi-v7a-release.apk:armeabi-v7a \
+                        universal:app-release.apk:arm64-v8a,armeabi-v7a; do
+            IFS=: read -r name source abis <<< "$target"
+            apk="dist/Mornye-Absolute-Red-$name.apk"
+            "$build_tools/apksigner" sign \
+              --ks "$signing_dir/release.jks" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:KEYSTORE_PASSWORD \
+              --key-pass env:KEY_PASSWORD \
+              --v4-signing-enabled false \
+              --out "$apk" "build/app/outputs/flutter-apk/$source"
 
-          # El APK solo se da por bueno si existe, la firma verifica y no es de depuración.
-          test -s "$apk"
-          report="$("$build_tools/apksigner" verify --verbose --print-certs "$apk")"
-          printf '%s\n' "$report"
-          if grep -qi "Android Debug" <<< "$report"; then
-            echo "::error::El APK quedó firmado con la clave de depuración"
-            exit 1
-          fi
-          "$build_tools/zipalign" -c -P 16 4 "$apk"
-          python3 scripts/check_backend_apk.py "$apk" --backend rust --abis arm64-v8a
-          "$build_tools/aapt2" dump badging "$apk" | grep -E "^package:|application-label:|native-code:"
-          (cd dist && sha256sum Mornye-Absolute-Red-arm64.apk | tee SHA256SUMS.txt)
+            # El APK solo se da por bueno si existe, la firma verifica y no es de depuración.
+            test -s "$apk"
+            report="$("$build_tools/apksigner" verify --verbose --print-certs "$apk")"
+            printf '%s\n' "$report"
+            if grep -qi "Android Debug" <<< "$report"; then
+              echo "::error::El APK $name quedó firmado con la clave de depuración"
+              exit 1
+            fi
+            "$build_tools/zipalign" -c -P 16 4 "$apk"
+            python3 scripts/check_backend_apk.py "$apk" --backend rust --abis "$abis"
+            "$build_tools/aapt2" dump badging "$apk" | grep -E "^package:|application-label:|native-code:"
+          done
+          (cd dist && sha256sum Mornye-Absolute-Red-*.apk | tee SHA256SUMS.txt)
 
-      - name: Publicar el APK como artefacto
+      - name: Publicar los APK como artefacto
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Mornye-Absolute-Red-arm64
+          name: Mornye-Absolute-Red-android
           if-no-files-found: error
           path: |
             dist/Mornye-Absolute-Red-arm64.apk
+            dist/Mornye-Absolute-Red-arm32.apk
+            dist/Mornye-Absolute-Red-universal.apk
             dist/SHA256SUMS.txt
 
   # [Mornye Absolute Red] Versión de Windows (x64). No necesita secretos: sale

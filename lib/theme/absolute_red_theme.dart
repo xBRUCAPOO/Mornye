@@ -3,6 +3,8 @@
 // Para qué: es el equivalente al `:root` de CSS; cambiar un valor acá cambia
 // toda la app. Ningún widget de Absolute Red escribe colores o fuentes sueltos.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +12,7 @@ import 'package:mornye/constants/app_info.dart';
 import 'package:mornye/providers/ar_theme_provider.dart';
 import 'package:mornye/providers/custom_font_provider.dart';
 import 'package:mornye/providers/theme_provider.dart';
+import 'package:mornye/services/player_widget_service.dart';
 import 'package:mornye/theme/ar_theme_settings.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/page_transitions.dart';
@@ -182,6 +185,19 @@ class ArColors {
     );
   }
 
+  /// [Mornye Absolute Red] Colores para los widgets del escritorio de Android
+  /// (ver ArWidgetTheme.kt), como enteros ARGB. El acento es [accentText]:
+  /// los widgets son oscuros y el aro o el texto tienen que leerse.
+  Map<String, int> toWidgetColors() => <String, int>{
+    'background': background.toARGB32(),
+    'surface': surface2.toARGB32(),
+    'text': text.toARGB32(),
+    'textMuted': textMuted.toARGB32(),
+    'accent': accentText.toARGB32(),
+    'line': line.toARGB32(),
+    'lineSoft': lineSoft.toARGB32(),
+  };
+
   /// Colores del tema elegido.
   static ArColors forSettings(ArThemeSettings settings) {
     final pure = settings.option(ArOption.pureBlack);
@@ -202,9 +218,12 @@ class ArColors {
 /// Tipografías (todas de https://fonts.google.com).
 abstract final class AbsoluteRedFonts {
   // [Mely] Títulos, texto y letras.
-  static const melyTitle = 'Bilbo Swash Caps';
-  static const melyText = 'Nothing You Could Do';
-  static const melyLyrics = 'Playwrite ID';
+  // [Mornye Absolute Red] Barlow (títulos), Fredoka (texto) y Caveat (letras):
+  // reemplazan a Bilbo Swash Caps, Nothing You Could Do y Playwrite ID, que
+  // costaban leer en textos largos.
+  static const melyTitle = 'Barlow';
+  static const melyText = 'Fredoka';
+  static const melyLyrics = 'Caveat';
   // [Personalizado] Títulos, texto y letras.
   static const customTitle = 'Dosis';
   static const customText = 'Space Grotesk';
@@ -963,9 +982,10 @@ abstract final class AbsoluteRedThemes {
       fontFamily: textFamily,
     );
 
-    // Títulos con su tipografía; Bilbo Swash Caps es de caja pequeña, por eso
-    // se agranda un poco.
-    final titleScale = isMely ? 1.2 : 1.08;
+    // Títulos con su tipografía, un poco más grandes que el texto.
+    // [Mornye Absolute Red] Barlow es algo angosta: con 1.04 alcanza (Bilbo
+    // Swash Caps necesitaba 1.2).
+    final titleScale = isMely ? 1.04 : 1.08;
     TextStyle? title(TextStyle? style) {
       if (style == null || titleFamily == null) return style;
       final size = style.fontSize;
@@ -973,8 +993,9 @@ abstract final class AbsoluteRedThemes {
         fontFamily: titleFamily,
         fontFamilyFallback: const <String>['Inter'],
         fontSize: size == null ? null : size * titleScale,
-        // Bilbo Swash Caps trae un solo grosor.
-        fontWeight: isMely ? FontWeight.w400 : FontWeight.w600,
+        // [Mornye Absolute Red] Barlow va en SemiBold (600), el grosor que se
+        // empaqueta junto con el Bold; Dosis también usa 600.
+        fontWeight: FontWeight.w600,
       );
     }
 
@@ -1036,10 +1057,10 @@ abstract final class AbsoluteRedThemes {
               ? AbsoluteRedFonts.melyLyrics
               : AbsoluteRedFonts.customLyrics,
           lyricsVariations: null,
-          // Playwrite ID llega a 400; Alexandria respeta el grosor pedido.
-          lyricsWeight: isMely ? FontWeight.w400 : null,
-          // Playwrite ID trae una altura de línea enorme: se fija una normal.
-          lyricsHeight: isMely ? 1.35 : null,
+          // [Mornye Absolute Red] Caveat y Alexandria son variables: respetan
+          // el grosor y la altura de línea que pide cada pantalla.
+          lyricsWeight: null,
+          lyricsHeight: null,
         ),
       ],
       appBarTheme: base.appBarTheme.copyWith(
@@ -1103,6 +1124,16 @@ class AbsoluteRedThemeBuilder extends ConsumerWidget {
     );
     // [Mely / Personalizado] El tema elegido y sus opciones.
     final ar = ref.watch(arThemeProvider);
+    // [Mornye Absolute Red] Los widgets del escritorio de Android siguen al
+    // tema elegido: se les mandan sus colores al abrir la app y cada vez que
+    // cambia el tema (el servicio no repite el envío si no cambiaron).
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      unawaited(
+        PlayerWidgetService.instance.publishThemeColors(
+          ArColors.forSettings(ar).toWidgetColors(),
+        ),
+      );
+    }
     final theme = AbsoluteRedThemes.build(
       useSystemFont: useSystemFont,
       customFamily: customFamily,

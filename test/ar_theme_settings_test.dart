@@ -130,4 +130,28 @@ void main() {
       }
     });
   });
+
+  // [Mornye Absolute Red] Colores que se mandan a los widgets del escritorio.
+  group('colores de los widgets', () {
+    test('xB manda los mismos colores que colors.xml', () {
+      // Así un widget en xB se ve igual antes y después de abrir la app.
+      expect(ArColors.xb.toWidgetColors(), {
+        'background': 0xFF0A0A0A, // arBlack
+        'surface': 0xFF171414, // arSurface
+        'text': 0xFFDCD8CC, // arPaper
+        'textMuted': 0xFF9A968D, // arPaperMuted
+        'accent': 0xFFE01B1B, // arRed
+        'line': 0xFF7A2A2A, // arRedLine
+        'lineSoft': 0xFF3A1717, // arRedContainer
+      });
+    });
+
+    test('Mely usa el azul legible como acento', () {
+      final mely = ArColors.fromAccent(ArColors.melyAccent);
+      expect(
+        mely.toWidgetColors()['accent'],
+        mely.accentText.toARGB32(),
+      );
+    });
+  });
 }
