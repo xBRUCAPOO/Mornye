@@ -1,477 +1,295 @@
-<div align="center">
+# Mornye Absolute Red
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo/svg/mornye-lockup-horizontal-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/brand/logo/svg/mornye-lockup-horizontal-light.svg">
-  <img alt="Mornye" src="assets/brand/logo/svg/mornye-lockup-horizontal-light.svg" width="400" height="auto">
-</picture>
+Versión modificada y **no oficial** de [Mornye](https://github.com/mornyeapp/Mornye) 5.5.0 (+181),
+con la identidad visual de xB-IOs Terminal: negro dominante, rojo `#E01B1B`, texto hueso,
+Orbitron, Cutive Mono y Quantico (letras de canciones en Geist Pixel), y el logo xB rojo como
+icono. Se compila para Android (ARM64) y Windows (x64).
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/25971" target="_blank">
-    <img src="https://trendshift.io/api/badge/repositories/25971" alt="Mornye | Trendshift" width="250" height="55">
-  </a>
-  <a href="https://fmhy.net/mobile#android-audio" target="_blank">
-    <img src="assets/readme/featured-on-fmhy.svg" alt="Featured on FMHY" height="55">
-  </a>
-</p>
-
-</div>
-
-<p align="center">
-  <a href="https://github.com/mornyeapp/Mornye/releases/latest">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/badges/badge-release-dark.svg">
-      <img alt="Download the latest release" src="assets/readme/badges/badge-release-light.svg" height="56">
-    </picture>
-  </a>
-  <a href="https://crowdin.com/project/mornye">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/badges/badge-crowdin-dark.svg">
-      <img alt="Help translate on Crowdin" src="assets/readme/badges/badge-crowdin-light.svg" height="56">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://t.me/mornyeupdates">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/badges/badge-telegram-channel-dark.svg">
-      <img alt="Telegram channel" src="assets/readme/badges/badge-telegram-channel-light.svg" height="56">
-    </picture>
-  </a>
-  <a href="https://t.me/mornyecommunity">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/badges/badge-telegram-community-dark.svg">
-      <img alt="Telegram community" src="assets/readme/badges/badge-telegram-community-light.svg" height="56">
-    </picture>
-  </a>
-</p>
-
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/sections/section-screenshots-dark.svg"><img src="assets/readme/sections/section-screenshots-light.svg" height="32" align="top" alt=""></picture> Screenshots
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/showcase-dark.png">
-  <img src="assets/readme/showcase-light.png" width="100%" alt="Mornye 5.4 screens: Library, Now Playing, Lyrics and Equalizer">
-</picture>
+Base exacta del código: commit `4907776908cbcc88063a94336c9ebc0bf5d05a0a`.
 
 ---
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/sections/section-features-dark.svg"><img src="assets/readme/sections/section-features-light.svg" height="32" align="top" alt=""></picture> Features
+## 1. Qué cambia (solo lo visual)
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <p>
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features/feature-player-dark.svg">
-          <img src="assets/readme/features/feature-player-light.svg" width="56" height="56" alt="">
-        </picture>
-        <br><b>Built-in player</b>
-      </p>
-      <p>
-        Full-screen cover art, a detailed audio quality label, queue
-        controls and a sleep timer. AutoMix blends tracks with its own beat
-        detection, and home screen widgets on Android and iOS follow your
-        wallpaper colors.
-      </p>
-      <p></p>
-    </td>
-    <td width="50%" valign="top">
-      <p>
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features/feature-hires-dark.svg">
-          <img src="assets/readme/features/feature-hires-light.svg" width="56" height="56" alt="">
-        </picture>
-        <br><b>Hi-res output</b>
-      </p>
-      <p>
-        USB bit-perfect playback on Android 14 and later, AAudio exclusive
-        mode for DAPs at each track's original rate, and a direct USB driver
-        with native DSD on compatible DACs.
-      </p>
-      <p></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <p>
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features/feature-equalizer-dark.svg">
-          <img src="assets/readme/features/feature-equalizer-light.svg" width="56" height="56" alt="">
-        </picture>
-        <br><b>Equalizer and loudness</b>
-      </p>
-      <p>
-        A multiband equalizer with presets (beta), volume normalization, and
-        ReplayGain scanning based on EBU R128 for single tracks or whole
-        selections.
-      </p>
-      <p></p>
-    </td>
-    <td width="50%" valign="top">
-      <p>
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features/feature-lyrics-dark.svg">
-          <img src="assets/readme/features/feature-lyrics-light.svg" width="56" height="56" alt="">
-        </picture>
-        <br><b>Lyrics</b>
-      </p>
-      <p>
-        Synced lyrics with word-by-word timing, optional translation and
-        romanization lines, and a reorderable chain of lyrics providers,
-        including Zarz-LRC. Files without lyrics can search
-        online from the player. Pick up to five lines and share them as a card.
-      </p>
-      <p></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <p>
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features/feature-library-dark.svg">
-          <img src="assets/readme/features/feature-library-light.svg" width="56" height="56" alt="">
-        </picture>
-        <br><b>Local library</b>
-      </p>
-      <p>
-        Scan your music folders and browse songs, albums, artists and
-        playlists. Review duplicates, edit metadata and export collections
-        as M3U8.
-      </p>
-      <p></p>
-    </td>
-    <td width="50%" valign="top">
-      <p>
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features/feature-network-dark.svg">
-          <img src="assets/readme/features/feature-network-light.svg" width="56" height="56" alt="">
-        </picture>
-        <br><b>Network storage</b>
-      </p>
-      <p>
-        Play music from SMB, WebDAV, HTTP / HTTPS and Subsonic / OpenSubsonic servers. HTTPS
-        connections can trust a single approved certificate fingerprint.
-      </p>
-      <p></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <p>
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features/feature-foryou-dark.svg">
-          <img src="assets/readme/features/feature-foryou-light.svg" width="56" height="56" alt="">
-        </picture>
-        <br><b>Made for you</b>
-      </p>
-      <p>
-        Rewind recaps your listening, personalized autoplay learns on your
-        device, music haptics let you feel the beat, and artist pages show
-        upcoming concerts.
-      </p>
-      <p></p>
-    </td>
-    <td width="50%" valign="top">
-      <p>
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features/feature-look-dark.svg">
-          <img src="assets/readme/features/feature-look-light.svg" width="56" height="56" alt="">
-        </picture>
-        <br><b>Your look</b>
-      </p>
-      <p>
-        Material 3 Expressive or the Mornye theme, Dynamic Color, an AMOLED
-        mode, Material Symbols and layouts for tablets and large screens.
-      </p>
-      <p></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <p>
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features/feature-extensions-dark.svg">
-          <img src="assets/readme/features/feature-extensions-light.svg" width="56" height="56" alt="">
-        </picture>
-        <br><b>Extensions</b>
-      </p>
-      <p>
-        Add metadata and lyrics sources from community extension
-        repositories, then choose their priority. Building one? See the
-        <a href="https://mornye.com/docs">extension documentation</a>.
-      </p>
-      <p></p>
-    </td>
-    <td width="50%" valign="top">
-      <p>
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features/feature-keep-dark.svg">
-          <img src="assets/readme/features/feature-keep-light.svg" width="56" height="56" alt="">
-        </picture>
-        <br><b>Yours to keep</b>
-      </p>
-      <p>
-        Back up and restore settings, history and playlists. The app is open
-        source, available in 20 languages, and offers an AltStore / SideStore
-        source on iOS.
-      </p>
-      <p></p>
-    </td>
-  </tr>
-</table>
+- **Tres temas** en Ajustes → Apariencia (reemplazan al selector Claro/Oscuro/Sistema; todos son
+  oscuros): **xB** (la terminal negra y roja), **Mely** y **Personalizado**. Ver la sección 1.1.
+- Botones, listas, ajustes, cabeceras, menú inferior y mini reproductor rediseñados.
+- Reproductor completo: portada enmarcada con esquinas rojas, glitch al cambiar de tema,
+  barra de progreso roja propia y fondo con cuadrícula.
+- Karaoke: lo cantado en gris, la palabra actual en el color del tema (rojo en xB) y lo que
+  falta en el color de texto. Funciona en los tres temas y usa la misma sincronización palabra
+  por palabra de Mornye.
+- Secuencia de arranque breve (se salta tocando la pantalla), líneas de barrido, grano y viñeta.
+- Icono, icono de notificación y pantalla de arranque nativa en negro y rojo. Los widgets del
+  escritorio (estilo "Oscuro"/terminal) toman los colores del tema elegido.
+- Barras deslizables propias: **bloques** para el progreso de la canción y **regla** para volumen,
+  ajustes y ecualizador.
+- Botones seleccionados con aro rojo, brillo y barrita; historial, etiquetas y "Audio info" en rojo.
+- Traducción completa a **Español (Latinoamérica)**: se elige en Ajustes → Idioma.
+- Windows: nombre, icono, barra de título oscura e instalador en español.
+
+No se tocaron: backend Rust, bases de datos, descargas, proveedores de letras, extensiones,
+permisos de Android ni el identificador `com.zarz.mornye`. No se agregaron dependencias.
+
+### Cambios de comportamiento
+
+- La búsqueda automática de actualizaciones viene **apagada** y **nunca es obligatoria**.
+  La app oficial puede forzar la actualización y eso te dejaría bloqueado en esta versión.
+- En el widget del reproductor, el estilo "Oscuro" ahora es el terminal y es el predeterminado.
+  "Portada" y "Claro" siguen como antes.
+- El widget del reproductor suma el estilo **"Cristal"** (en inglés, "Glass"), con cualquier tema.
+  Se elige al poner el widget, o después manteniéndolo apretado → configurar. Es un panel gris
+  translúcido con la portada, el título y el artista, y una barra de progreso con el tiempo
+  transcurrido y el que falta. Abajo van favorito, anterior, reproducir/pausar, siguiente y salida
+  de audio.
+  - La estrella marca o desmarca la canción en favoritos, igual que la de la notificación.
+  - Los auriculares abren el selector de salida de audio del sistema en Android 14 o más nuevo; en
+    versiones anteriores abren los ajustes de Bluetooth.
+  - Android no deja desenfocar el fondo de pantalla detrás de un widget: se ve a través, sin
+    desenfoque. Sobre fondos de pantalla muy claros el texto blanco se lee peor.
+  - La barra se mueve una vez por segundo solo mientras suena algo, hay un widget Cristal y la
+    pantalla está encendida.
+  - En widgets chicos se ocultan la barra (poca altura) o favorito, salida y ecualizador (poco
+    ancho).
+- Al abrir las **letras** de una canción que no tiene, se buscan solas en internet, sin tocar
+  "Buscar en línea": una vez por canción y solo si el archivo ya se leyó y no tiene letras
+  propias. Si no se encuentran o no hay conexión, queda el botón para reintentar.
+- Una sola vez (al instalar o actualizar) la app pone: historial **en lista**, etiquetas de
+  calidad **con bits y kbps** y **formato visible** en las canciones de un álbum. Después podés
+  cambiarlos en Ajustes y no se vuelven a pisar.
+
+### 1.1 Los temas
+
+| | xB | Mely | Personalizado |
+|---|---|---|---|
+| Fondo | negro `#0A0A0A` | azul muy oscuro, casi negro | negro con un velo del color elegido |
+| Color principal | rojo `#E01B1B` | azul `#020181` | el que elijas en el selector |
+| Estilo | terminal (aros, brillo, bloques) | componentes originales de Mornye, ambiente calmado | componentes originales de Mornye |
+| Títulos | Orbitron | Barlow | Dosis |
+| Texto | Quantico / Cutive Mono | Fredoka | Space Grotesk |
+| Letras | Geist Pixel | Caveat | Alexandria |
+
+- El `#020181` sobre un fondo casi negro casi no se lee como **texto**, por eso Mely lo usa para
+  rellenos (botones, selección, indicadores) y una versión más clara del mismo azul para texto,
+  íconos y barras activas.
+- **Opciones de cada tema** (Apariencia → Opciones del tema; se guardan por tema y hay un botón
+  para restablecerlas): botones cuadrados, animaciones suaves, modo ligero, efectos de pantalla,
+  animación de arranque, títulos en mayúsculas, tipografías del tema, tipografía del tema en las
+  letras y fondo negro puro.
+- **Modo ligero**: sin ondas ni transiciones, sin efectos de pantalla ni animación de arranque.
+  Pensado para teléfonos lentos.
+- Si elegís una fuente propia o la del sistema (Apariencia), esa fuente manda sobre las del tema.
+- El tema elegido y sus opciones se guardan aparte y **no** entran en la copia de seguridad de la app.
+- El icono de la app, el de notificaciones y la pantalla de arranque nativa son recursos fijos de
+  Android y **siguen en rojo** con cualquier tema.
+- Los **widgets del escritorio** (reproductor con estilo "Oscuro" y descargas) se redibujan con
+  los colores del tema elegido cada vez que lo cambiás. Hasta abrir la app por primera vez después
+  de instalar, se ven en rojo.
 
 ---
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/sections/section-development-dark.svg"><img src="assets/readme/sections/section-development-light.svg" height="32" align="top" alt=""></picture> Development
+## 2. Compilar el APK con GitHub Actions
 
-Mornye combines a Flutter/Dart UI, a Rust backend from
-[`rust_backend/`](rust_backend/), and thin Android/iOS platform bridges.
+### 2.1 Subir el código
 
-See the [Contributing Guide](CONTRIBUTING.md) for setup, Android and iOS builds,
-Full/Lite variants, crash symbols, validation, and pull request guidelines.
+1. En GitHub, hacé un **fork** de `mornyeapp/Mornye`.
+2. En tu PC:
 
----
+   ```bash
+   git clone https://github.com/TU_USUARIO/Mornye.git
+   cd Mornye
+   git checkout -b absolute-red 4907776908cbcc88063a94336c9ebc0bf5d05a0a
+   ```
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/sections/section-faq-dark.svg"><img src="assets/readme/sections/section-faq-light.svg" height="32" align="top" alt=""></picture> FAQ
+3. Copiá encima los archivos entregados, **respetando las carpetas**.
 
-<details>
-<summary><b>Why does the Repo tab ask me to enter a URL?</b></summary>
-<br>
+Todavía no hagas `push`: primero cargá la firma (2.2 y 2.3).
 
-Mornye uses a decentralized extension repository system.
-Extensions are hosted independently rather than on a built-in server, so
-anyone can create and host a compatible repository. In the **Repo** tab, tap
-**Add Repository** and enter a GitHub repository URL that contains a
-`registry.json` file to browse and install its extensions.
+### 2.2 Crear tu clave de firma (una sola vez)
 
-</details>
+Necesitás un JDK, que trae `keytool`. Si no lo tenés, en Windows instalalo desde PowerShell con
+`winget install EclipseAdoptium.Temurin.25.JDK` y después abrí una ventana nueva.
 
-<details>
-<summary><b>Why is my download failing with "Song not found"?</b></summary>
-<br>
-
-The track may not be available from your enabled providers. Under
-**Settings > Extensions > Provider Priority**, reorder providers and choose
-which download extensions may be used as a fallback; the app tries them from
-top to bottom. You can also install more download extensions from the
-**Repo** tab.
-
-</details>
-
-<details>
-<summary><b>Why are some tracks downloading in lower quality?</b></summary>
-<br>
-
-Quality depends on what is available from the source and the installed
-download extension. Pick your preferred service and quality under
-**Settings > Download**, and check each extension's quality options and
-service notes in the app.
-
-</details>
-
-<details>
-<summary><b>Can I download whole albums and playlists?</b></summary>
-<br>
-
-Yes. Paste an album or playlist link into the search bar on Home and the app
-fetches every track and queues it. An artist link opens the artist page, where
-**Download Discography** queues their releases. To bring in a list from elsewhere,
-tap the search bar and use the import button to load a CSV or M3U playlist
-file.
-
-</details>
-
-<details>
-<summary><b>Can I play music I already have?</b></summary>
-<br>
-
-Yes. Add your music folders under **Settings > Local Library**. The app scans
-them, merges them with your downloads in the Library tab, and plays everything
-in the built-in player. It can also point out duplicates.
-
-</details>
-
-<details>
-<summary><b>Can I play music from my NAS or home server?</b></summary>
-<br>
-
-Yes. Open **Settings > Network storage** and connect to an SMB, WebDAV,
-HTTP / HTTPS or Subsonic / OpenSubsonic server. Sign-in details are stored
-securely on your device. Subsonic supports browsing artists and albums,
-searching, streaming and syncing the server catalogue to Library on mobile
-and desktop. Choose salted-token, password or API-key authentication to match
-your server, and approve its certificate fingerprint if it uses a private
-HTTPS certificate. Subsonic is a read-only source; network download folders
-still require SMB or WebDAV.
-
-</details>
-
-<details>
-<summary><b>Why doesn't the equalizer change the sound?</b></summary>
-<br>
-
-Bit-perfect, Direct USB and exclusive Hi-Res outputs bypass the equalizer so
-the audio reaches your DAC untouched. Turn bit-perfect output off to use the
-equalizer. External players also apply their own effects instead. The
-equalizer lives in **Settings > Playback** and in the Now Playing menu.
-
-</details>
-
-<details>
-<summary><b>How do I get bit-perfect playback on a USB DAC?</b></summary>
-<br>
-
-Turn on **Hi-res and bit-perfect audio** under **Settings > Playback**, then
-choose the direct USB driver or AAudio exclusive mode. Without either, Android
-USB output needs Android 14 or later. Direct USB can be much louder than
-normal playback and the phone's volume buttons may not control it, so lower
-your DAC or amplifier volume before you press play.
-
-</details>
-
-<details>
-<summary><b>Where do the lyrics come from?</b></summary>
-<br>
-
-From the providers in **Settings > Lyrics > Lyrics Provider Priority**, tried
-top to bottom until one has the song. By default that is Apple Music (through
-Paxsenix), lrc.red, Zarz-LRC, LyricsPlus and LRCLIB; you can
-reorder them or turn on others. Lyrics already in a file always come first.
-If a file has none, tap **Search online** on the player's lyrics page.
-
-</details>
-
-<details>
-<summary><b>Where are my listening statistics stored?</b></summary>
-<br>
-
-Only on your device. Listening statistics and Rewind record plays from the
-built-in player; pauses, buffering and seeking add no listening time, and a
-play counts after 30 seconds.
-
-</details>
-
-<details>
-<summary><b>Can I use Mornye on Android TV or Google TV?</b></summary>
-<br>
-
-Install the Android APK on an ARM TV device. Mornye appears in the TV launcher
-and opens in landscape with a persistent sidebar and larger controls. Both
-Material and Mornye styles support the remote: use the D-pad to move focus,
-OK to open or activate an item, and Back to close the current page. Playback
-keys control play, pause, previous and next. On a focused seek or volume
-slider, Left and Right adjust its value; Up and Down leave the slider.
-
-Keep the default app folder during TV setup if there is no system folder picker.
-It is stored in the app's own storage, so setup needs no shared-storage permission.
-Network storage can provide music from a NAS. Provider sign-in that opens a
-browser needs a compatible browser on the TV, just as on a phone.
-
-</details>
-
-<details>
-<summary><b>Which download folder should I choose?</b></summary>
-<br>
-
-On Android, **App Folder** saves to `Music/Mornye` by default. You can
-instead pick any folder with the system folder picker. If Android later
-revokes access to that folder, select it again under
-**Settings > Files & Folders**.
-
-</details>
-
-<details>
-<summary><b>Is this app safe?</b></summary>
-<br>
-
-Mornye is open source, so its code and build workflows can be
-inspected directly in this repository.
-
-</details>
-
-<details>
-<summary><b>Why is downloading not working in my country?</b></summary>
-<br>
-
-Some countries have restricted access to certain streaming service APIs. If
-downloads are failing, try a VPN to connect through a different region. For
-the Home feed only, **Settings > Extensions > Home feed country** shows
-another country's recommendations without a VPN.
-
-</details>
-
-<details>
-<summary><b>Can I add Mornye to AltStore or SideStore?</b></summary>
-<br>
-
-Yes! Add the official source to receive updates directly within the app. Copy this link:
-
-```
-https://raw.githubusercontent.com/mornyeapp/Mornye/refs/heads/main/apps.json
+```bash
+keytool -genkeypair -v -keystore mornye-ar.jks -alias mornye-ar -keyalg RSA -keysize 4096 -validity 10000
 ```
 
-In AltStore/SideStore, go to **Browse > Sources**, tap **+**, and paste the link.
+Pasá el archivo a base64 (PowerShell, copia el resultado al portapapeles):
 
-</details>
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\mornye-ar.jks")) | Set-Clipboard
+```
 
-> [!NOTE]
-> If Mornye is useful to you, consider supporting development:
->
-> [![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/zarzet)
+> **Guardá `mornye-ar.jks` y su contraseña en un lugar seguro y fuera del repositorio.**
+> Si los perdés, no vas a poder actualizar la app sin desinstalarla.
+> No se los pases a nadie.
+
+### 2.3 Cargar los secretos
+
+En tu fork: **Settings → Secrets and variables → Actions → New repository secret**.
+
+| Secreto | Contenido |
+|---|---|
+| `KEYSTORE_BASE64` | el texto base64 copiado |
+| `KEY_ALIAS` | `mornye-ar` |
+| `KEYSTORE_PASSWORD` | la contraseña que elegiste |
+| `KEY_PASSWORD` | opcional, solo si la clave tiene otra contraseña |
+| `LASTFM_API_KEY`, `LASTFM_API_SECRET` | opcionales, para Last.fm |
+
+Después entrá a la pestaña **Actions** y habilitá los workflows (GitHub los trae apagados en los forks).
+
+### 2.4 Compilar
+
+```bash
+git add -A
+git commit -m "Mornye Absolute Red"
+git push -u origin absolute-red
+```
+
+El workflow **Mornye Absolute Red** arranca solo. Puede tardar bastante la primera vez.
+
+- Job **Compilar APK Android**: si queda en verde, al pie de la ejecución aparece el artefacto
+  `Mornye-Absolute-Red-android`. Es un `.zip` (hay que descomprimirlo antes de instalar) con:
+  - `Mornye-Absolute-Red-arm64.apk`: teléfonos de 64 bits (Moto G72, Samsung A56, la mayoría).
+  - `Mornye-Absolute-Red-arm32.apk`: teléfonos con Android de 32 bits (Redmi A3 y similares).
+    Si Android dice que la app "no es compatible", es este.
+  - `Mornye-Absolute-Red-universal.apk`: trae las dos; sirve en cualquiera pero pesa más. Es el
+    que conviene pasar a alguien que no sabe qué teléfono tiene.
+  - `SHA256SUMS.txt`.
+- Job **Compilar Windows x64**: artefacto `Mornye-Absolute-Red-windows-x64`, con el instalador
+  (`...-setup.exe`), la versión portable (`...-portable.zip`) y `SHA256SUMS-windows.txt`.
+- Job **Analizar y testear**: si queda en rojo, no des la versión por buena. Copiá el registro
+  del error para corregirlo.
+
+Si algo falla, pasame el texto del paso en rojo.
+
+Consejo opcional: para comprobar que la cadena de compilación funciona sin mis cambios,
+subí primero solo `.github/workflows/absolute-red.yml` y mirá que compile el original.
 
 ---
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/sections/section-contributors-dark.svg"><img src="assets/readme/sections/section-contributors-light.svg" height="32" align="top" alt=""></picture> Contributors
+## 3. Instalar en el Moto G72 (Android 13)
 
-Thanks to everyone who has contributed to Mornye!
+Usa el mismo identificador que Mornye original, con otra firma. **Hay que desinstalar el original**,
+y al hacerlo se borran sus datos.
 
-<a href="https://github.com/mornyeapp/Mornye/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=mornyeapp/Mornye" />
-</a>
+1. En el Mornye original: **Ajustes → Copia de seguridad y Restauración → Crear archivo de copia
+   de seguridad**. Guardá el archivo (`.sflb`) fuera de la app: Descargas, Drive o la PC.
+2. Comprobá que el archivo exista antes de seguir.
+3. Anotá tu carpeta de descargas. Si tenés música guardada en una carpeta interna de la app,
+   copiala a otro lado.
+4. Desinstalá Mornye.
+5. Pasá `Mornye-Absolute-Red-arm64.apk` (o el universal) al teléfono y abrilo. Android te va a
+   pedir permitir "instalar apps desconocidas" para el explorador de archivos que uses.
+6. Abrí la app, completá el inicio, restaurá la copia y volvé a elegir las carpetas si te lo pide.
+7. Después de restaurar, revisá que **buscar actualizaciones** siga apagado: la copia puede
+   traer el valor del original.
 
-We also appreciate everyone who helped with [translations on Crowdin](https://crowdin.com/project/mornye), reported bugs, suggested features, and spread the word.
-
-Interested in contributing? Check out the [Contributing Guide](CONTRIBUTING.md) to get started!
-
----
-
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/sections/section-credits-dark.svg"><img src="assets/readme/sections/section-credits-light.svg" height="32" align="top" alt=""></picture> API Credits
-
-<p align="center">
-  <a href="https://lyrics.paxsenix.org"><b>Paxsenix</b></a> &nbsp;·&nbsp;
-  <a href="https://lrc.red"><b>lrc.red</b></a> &nbsp;·&nbsp;
-  <a href="https://github.com/ibratabian17/LyricsPlus"><b>LyricsPlus</b></a> &nbsp;·&nbsp;
-  <a href="https://lrclib.net"><b>LRCLib</b></a> &nbsp;·&nbsp;
-  <a href="https://betterlyrics.org"><b>BetterLyrics</b></a> &nbsp;·&nbsp;
-  <a href="https://developers.deezer.com"><b>Deezer</b></a> &nbsp;·&nbsp;
-  <a href="https://musicbrainz.org"><b>MusicBrainz</b></a> &nbsp;·&nbsp;
-  <a href="https://www.radio-browser.info/"><b>Radio Browser</b></a> &nbsp;·&nbsp;
-  <a href="https://song.link"><b>Song.link</b></a> &nbsp;·&nbsp;
-  <a href="https://github.com/FlazeIGuess/unitune-api"><b>UniTune</b></a> &nbsp;·&nbsp;
-  <a href="https://squigly.link"><b>Squigly</b></a>
-</p>
+La copia no incluye tus archivos de música. Si tu Mornye original es más nuevo que 5.5.0,
+la restauración podría no ser compatible: no borres la copia ni el APK original.
 
 ---
 
-## Code signing policy
+### Actualizar una Absolute Red ya instalada
 
-See the [Windows code signing policy and release setup](.github/signpath/README.md#code-signing-policy).
+Si ya tenés una versión anterior de Absolute Red firmada con la misma clave, instalá el APK nuevo
+encima: no hay que desinstalar y se conservan los datos.
+
+### Si Android no deja instalar
+
+- **"La app no es compatible con tu teléfono"**: el teléfono tiene Android de 32 bits (pasa en el
+  Redmi A3 y otros económicos). Usá `Mornye-Absolute-Red-arm32.apk` o el universal.
+- **"No se instaló la app"** (a veces dice "conflicto con un paquete existente"; en Samsung suele
+  aparecer sin explicar por qué). El espacio libre casi nunca es la causa, y si el mismo APK se
+  instala en otro teléfono, el archivo está bien. Revisá en este orden:
+  1. **Hay otro Mornye en el teléfono.** Absolute Red usa el mismo identificador que el Mornye
+     oficial (`com.zarz.mornye`) con otra firma, así que no pueden estar instaladas las dos. En
+     *Ajustes → Aplicaciones* buscá "Mornye": si aparece el oficial (de GitHub, F-Droid o la
+     tienda) o una Absolute Red firmada con otra clave, hacé la copia de seguridad y desinstalalo
+     (ver arriba). Si usás la **Carpeta segura** de Samsung o un perfil de trabajo, buscalo también
+     ahí: una copia instalada ahí bloquea igual.
+  2. **El archivo está incompleto.** Volvé a descargarlo y fijate que pese lo mismo que en GitHub.
+     Si es el `.zip` de GitHub, descomprimilo y abrí el `.apk`. Si vino por Drive, WhatsApp o
+     Telegram, descargalo y abrilo desde *Mis archivos → Descargas*, no desde la vista previa.
+  3. **Play Protect.** Si ofrece "Analizar app", aceptá y esperá. Si dice que la bloqueó: "Más
+     detalles → Instalar de todas formas". Si falla sin ningún aviso: *Play Store → tu foto →
+     Play Protect → ⚙ → apagá "Analizar apps con Play Protect"*, instalá y volvé a prenderlo.
+  4. **Bloqueador automático (Samsung).** En *Ajustes → Seguridad y privacidad → Bloqueador
+     automático* (Auto Blocker) tiene que estar apagado para instalar APK de fuera de Galaxy Store
+     o Play Store. También hay que permitir "Instalar apps desconocidas" para la app desde la que
+     se abre el APK (Mis archivos, Chrome, WhatsApp...).
+- **Ver el motivo exacto** (con una PC): activá la depuración USB en el teléfono, conectalo y
+  corré `adb install Mornye-Absolute-Red-arm64.apk`. El error dice qué pasa:
+
+  | Error | Causa |
+  |---|---|
+  | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` o `signatures do not match` | otro Mornye con otra firma (punto 1) |
+  | `INSTALL_PARSE_FAILED_...` o `INSTALL_FAILED_INVALID_APK` | archivo roto o incompleto (punto 2) |
+  | `INSTALL_FAILED_VERIFICATION_FAILURE` | Play Protect (punto 3) |
+  | `INSTALL_FAILED_NO_MATCHING_ABIS` | APK de otra arquitectura: usá el universal |
+  | `INSTALL_FAILED_INSUFFICIENT_STORAGE` | falta espacio |
+
+  Con `adb shell "pm list packages -u | grep mornye"` se ve si queda algún Mornye instalado,
+  también en la Carpeta segura o en otro perfil.
+
+### Instalar en Windows 10/11 (64 bits)
+
+- **Instalador:** abrí `Mornye-Absolute-Red-windows-x64-setup.exe`. Como no tiene firma digital,
+  Windows puede mostrar "Windows protegió su PC": **Más información → Ejecutar de todas formas**.
+  Se instala solo para tu usuario, sin permisos de administrador.
+- **Portable:** descomprimí el `.zip` en una carpeta y abrí `mornye.exe`.
+- Si ya tenías el Mornye oficial en la PC, el instalador lo **reemplaza** y usa los mismos datos.
+  Hacé antes una copia de seguridad desde la app.
 
 ---
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/sections/section-disclaimer-dark.svg"><img src="assets/readme/sections/section-disclaimer-light.svg" height="32" align="top" alt=""></picture> Disclaimer
+## 4. Lista de prueba en el teléfono
 
-Mornye is licensed under the [GNU Lesser General Public License v3.0 only (LGPL-3.0-only)](LICENSE), together with the incorporated [GNU GPL v3.0 terms](COPYING). Copyright 2026 zarzet. Third-party components retain their own license notices.
+- [ ] Arranque, navegación entre pestañas y botón atrás.
+- [ ] Reproducir MP3, FLAC y otro formato que uses; pausa, salto, barra de progreso.
+- [ ] Reproducción en segundo plano, notificación y controles en pantalla bloqueada.
+- [ ] Mini reproductor, reproductor completo, cola (reordenar y quitar).
+- [ ] Letras: karaoke, seguimiento automático, desplazamiento manual, traducción si la usás.
+- [ ] Biblioteca: escaneo, álbumes, artistas, listas, favoritos.
+- [ ] Búsqueda y descarga de un tema; pantalla de descargas.
+- [ ] Extensiones: instalar, activar, configurar.
+- [ ] Ecualizador y ajustes.
+- [ ] Widgets en el escritorio: cambiar de tema con la app abierta y ver que el widget del
+      reproductor (estilo "Oscuro") y el de descargas cambian de color.
+- [ ] Buscar letras en internet con una canción sonando: tienen que aparecer sin cortar la
+      canción; al pasar a la siguiente (unos 15 s después) quedan guardadas en el archivo.
+- [ ] Abrir las letras de una canción sin letras: se buscan solas, sin tocar "Buscar en línea".
+- [ ] Widget "Cristal": ponerlo (o configurarlo) con el estilo Glass; ver que la barra y los
+      tiempos avanzan, que saltar en la canción desde la app mueve la barra, y probar la estrella,
+      anterior, pausa, siguiente y los auriculares. Achicarlo y agrandarlo.
+- [ ] Texto grande del sistema y pantalla horizontal.
+- [ ] Apariencia: cambiar entre xB, Mely y Personalizado; mover el selector de color; activar y
+      desactivar cada opción; "Restablecer opciones de este tema".
+- [ ] Mely y Personalizado: letras de canciones, reproductor completo, menús y diálogos legibles.
 
-This repository and its contents are provided for educational and research purposes. The software is provided "as-is" without warranty of any kind, express or implied, as stated in the license.
+---
 
-- No copyrighted content is hosted, stored, mirrored, or distributed by this repository.
-- Users must ensure that their use of this software is properly authorized and complies with all applicable laws, regulations, and third-party terms of service.
-- This software is provided free of charge by the maintainer. If you paid a third party for access to this software in its original form from this repository, you may have been misled or scammed. Any redistribution or commercial use by third parties must comply with the terms of the repository license. No affiliation, endorsement, or support by the maintainer is implied unless explicitly stated in writing.
-- Mornye is an independent project. It is not affiliated with, endorsed by, or connected to any other project or version on other platforms that may share a similar name. The maintainer of this repository has no control over or responsibility for third-party projects.
-- The author(s) disclaim all liability for any direct, indirect, incidental, or consequential damages arising from the use or misuse of this software. Users assume all risk associated with its use.
-- If you are a copyright holder or authorized representative and believe this repository infringes upon your rights, please contact the maintainer with sufficient detail (including relevant URLs and proof of ownership). The matter will be promptly investigated and appropriate action will be taken, which may include removal of the referenced material.
+## 5. Límites de esta compilación
 
-> [!TIP]
-> **Star the repo** to get notified about all new releases directly from GitHub.
+- En Android es la variante **lite**: sin estado en Discord (requiere el Discord SDK).
+- La versión de Windows es solo x64 y sale sin firma digital.
+- Last.fm necesita tus propias claves de API.
+- El buscador de actualizaciones apunta a los lanzamientos **oficiales** de Mornye. Esos APK
+  tienen otra firma y no se instalan sobre esta versión.
+- Los efectos exclusivos del estilo "Mornye" original (vidrio líquido, desenfoque de letras)
+  no se aplican.
+
+---
+
+## 6. Licencias
+
+- Mornye es **LGPL-3.0-only** (ver `LICENSE`, `COPYING` y `NOTICE`). Se conservan todos los avisos.
+- Si **compartís el APK** con otras personas: publicá también el código modificado (por ejemplo,
+  tu fork con la rama `absolute-red`), mantené los avisos y las licencias, y aclará que es una
+  versión no oficial.
+- Orbitron, Cutive Mono, Quantico, Geist Pixel, Barlow, Fredoka, Caveat, Dosis, Space Grotesk y
+  Alexandria: SIL Open Font License 1.1
+  (`assets/fonts/*-LICENSE.txt`).
+- El logo xB es de BRUCA.
+
+Esto es una orientación, no asesoramiento legal.
